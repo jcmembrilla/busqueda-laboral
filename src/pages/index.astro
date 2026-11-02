@@ -25,7 +25,7 @@ import { CATEGORIAS } from '../utils/constants'
 
       <div
         class="max-w-lg mx-auto mb-6 p-5 rounded-3xl"
-        style="background: linear-gradient(135deg, #d97706, #f59e0b)"
+        style="background: linear-gradient(135deg, var(--accent-hover), var(--accent))"
       >
         <p class="text-lg font-bold mb-1 text-center" style="color: #ffffff">
           💼 ¿Buscás trabajo?
@@ -42,7 +42,7 @@ import { CATEGORIAS } from '../utils/constants'
             id="cta-publicar-cv"
             href="/login?registro=cv"
             class="inline-flex items-center justify-center px-5 py-3 min-h-[48px] rounded-2xl text-sm font-bold transition-all active:scale-[0.98] cursor-pointer touch-manipulation"
-            style="background: #ffffff; color: #92400e"
+            style="background: #ffffff; color: #4f46e5"
           >
             Ingresá para publicar tu CV
           </a>
@@ -113,8 +113,7 @@ import { CATEGORIAS } from '../utils/constants'
           </ul>
           <a
             href="/login?registro=cv"
-            class="block w-full text-center mt-4 py-3 min-h-[48px] rounded-2xl text-sm font-bold transition-all active:scale-[0.98] cursor-pointer touch-manipulation"
-            style="background: #f59e0b; color: #ffffff"
+            class="block w-full text-center mt-4 py-3 min-h-[48px] rounded-2xl text-sm font-bold transition-all active:scale-[0.98] cursor-pointer touch-manipulation bg-accent text-accent-contrast hover:bg-accent-hover"
           >
             Crear mi CV gratis
           </a>
@@ -191,8 +190,7 @@ import { CATEGORIAS } from '../utils/constants'
           <button
             id="btn-detect-cartelera"
             type="button"
-            class="shrink-0 px-3 py-2.5 min-h-[44px] rounded-xl text-xs font-bold transition-colors cursor-pointer touch-manipulation"
-            style="background: #f59e0b; color: #ffffff"
+            class="shrink-0 px-3 py-2.5 min-h-[44px] rounded-xl text-xs font-bold transition-colors cursor-pointer touch-manipulation bg-accent text-accent-contrast hover:bg-accent-hover"
           >
             Ubicación
           </button>
@@ -272,8 +270,7 @@ import { CATEGORIAS } from '../utils/constants'
         </p>
         <a
           href="/login?registro=cv"
-          class="inline-flex items-center justify-center mt-4 px-6 py-3 min-h-[48px] rounded-2xl text-sm font-bold transition-colors cursor-pointer"
-          style="background: #f59e0b; color: #ffffff"
+          class="inline-flex items-center justify-center mt-4 px-6 py-3 min-h-[48px] rounded-2xl text-sm font-bold transition-colors cursor-pointer bg-accent text-accent-contrast hover:bg-accent-hover"
         >
           Ingresá para publicar tu CV
         </a>
@@ -556,7 +553,7 @@ import { CATEGORIAS } from '../utils/constants'
           const btn = document.createElement('button')
           btn.type = 'button'
           btn.className =
-            'w-full text-left px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-medium transition-colors hover:bg-emerald-500/10 cursor-pointer'
+            'w-full text-left px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-medium transition-colors hover:bg-accent/10 cursor-pointer'
           btn.style.color = 'var(--primary)'
           btn.textContent = full
           btn.addEventListener('click', () => seleccionarCiudad(full))

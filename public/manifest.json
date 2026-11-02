@@ -8,8 +8,8 @@
   "orientation": "portrait",
   "lang": "es-AR",
   "dir": "ltr",
-  "background_color": "#0f1411",
-  "theme_color": "#f59e0b",
+  "background_color": "#fafafa",
+  "theme_color": "#fafafa",
   "categories": ["business", "social"],
   "icons": [
     {

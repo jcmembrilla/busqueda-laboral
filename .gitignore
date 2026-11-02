@@ -1,8 +1,23 @@
+# Dependencias
 node_modules/
+
+# Builds
 dist/
+build/
+coverage/
+
+# Frameworks y herramientas
 .astro/
+.next/
+.nuxt/
+.turbo/
+.cache/
 .netlify/
+
+# Netlify
+netlify/
+
+# Variables de entorno
 .env
 .env.*
 !.env.example
-netlify/

@@ -15,7 +15,7 @@ const ICONO_MAIL = `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="curren
 function headerCentradoFeed(avatar: string, nombreEsc: string, extra?: string): string {
   return `
     <div class="flex flex-col items-center text-center">
-      <div class="rounded-full p-0.5 shrink-0" style="border:2px solid #f59e0b">${avatar}</div>
+      <div class="rounded-full p-0.5 shrink-0" style="border:2px solid var(--accent)">${avatar}</div>
       <h3 class="mt-2 text-base font-bold truncate w-full" style="color: var(--primary)">${nombreEsc}</h3>
       ${extra ? `<div class="mt-1 flex items-center justify-center gap-1.5 flex-wrap">${extra}</div>` : ''}
     </div>`
@@ -35,7 +35,7 @@ function chipsFeed(ciudad?: string, email?: string): string {
 
 function bloqueModernoFeed(label: string, valor: string): string {
   if (!valor) return ''
-  return `<div class="mt-2 rounded-xl overflow-hidden" style="background:var(--surface)"><p class="px-3 py-1 text-[10px] uppercase font-bold tracking-wider truncate" style="color:#92400e;background:#f59e0b1a">${label}</p><p class="px-3 py-2 text-sm leading-relaxed line-clamp-3" style="color:var(--secondary)">${escapeHtml(valor)}</p></div>`
+  return `<div class="mt-2 rounded-xl overflow-hidden" style="background:var(--surface)"><p class="px-3 py-1 text-[10px] uppercase font-bold tracking-wider truncate" style="color:var(--accent-text);background:var(--accent-soft)">${label}</p><p class="px-3 py-2 text-sm leading-relaxed line-clamp-3" style="color:var(--secondary)">${escapeHtml(valor)}</p></div>`
 }
 
 // Card de ejemplo: una referencia amable de cómo podés armar tu CV, sin
@@ -78,11 +78,11 @@ export function crearCardCurriculum(cur: Curriculum, miUserId: string | null): H
     (cur.foto.startsWith('https://') || cur.foto.startsWith('data:image/'))
   const avatar = fotoValida
     ? `<img src="${escapeHtml(fotoConVersion(cur.foto as string, cur.updatedAt))}" alt="Foto de ${nombre}" loading="lazy" decoding="async" width="56" height="56" class="w-14 h-14 rounded-full object-cover" style="${estiloEncuadre(normalizarEncuadre(cur.fotoPosX, cur.fotoPosY))}" />`
-    : `<div class="w-14 h-14 rounded-full flex items-center justify-center text-base font-bold" style="background: #f59e0b; color: #1f2937">${escapeHtml(iniciales)}</div>`
+    : `<div class="w-14 h-14 rounded-full flex items-center justify-center text-base font-bold" style="background: var(--accent); color: var(--accent-contrast)">${escapeHtml(iniciales)}</div>`
 
   const esMio = cur.userId === miUserId
   const badgeMio = esMio
-    ? `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full" style="background: #f59e0b20; color: #f59e0b">Tu CV</span>`
+    ? `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent-text)">Tu CV</span>`
     : ''
 
   const linkWa = cur.whatsapp
@@ -90,8 +90,8 @@ export function crearCardCurriculum(cur: Curriculum, miUserId: string | null): H
     : ''
 
   const linkVerCv = esMio
-    ? `<a href="/mi-cv" class="mt-3 flex items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold transition-opacity hover:opacity-80 cursor-pointer touch-manipulation" style="color: #f59e0b">Gestionar mi CV →</a>`
-    : `<a href="/cv/${cur.id}" class="mt-3 flex items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold transition-opacity hover:opacity-80 cursor-pointer touch-manipulation" style="color: #f59e0b">Ver CV completo →</a>`
+    ? `<a href="/mi-cv" class="mt-3 flex items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold transition-opacity hover:opacity-80 cursor-pointer touch-manipulation" style="color: var(--accent-text)">Gestionar mi CV →</a>`
+    : `<a href="/cv/${cur.id}" class="mt-3 flex items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold transition-opacity hover:opacity-80 cursor-pointer touch-manipulation" style="color: var(--accent-text)">Ver CV completo →</a>`
 
   const card = document.createElement('div')
   card.className = 'cv-card reveal'
@@ -115,10 +115,10 @@ export function crearCardEjemplo(ctaId: string): HTMLDivElement {
   card.setAttribute('data-ejemplo', '1')
   card.innerHTML = `
     <div class="flex items-start justify-between gap-2 mb-3">
-      <span class="inline-flex items-center text-[10px] uppercase font-bold tracking-wider px-2 py-1 rounded-full" style="background: rgba(245,158,11,0.16); color: #f59e0b; border: 1px solid rgba(245,158,11,0.4)">Ejemplo</span>
+      <span class="inline-flex items-center text-[10px] uppercase font-bold tracking-wider px-2 py-1 rounded-full" style="background: var(--accent-soft); color: var(--accent-text); border: 1px solid var(--accent-border)">Ejemplo</span>
     </div>
     ${headerCentradoFeed(
-      `<div class="w-14 h-14 rounded-full flex items-center justify-center text-2xl" style="background: #f59e0b; color: #1f2937">👨‍🍳</div>`,
+      `<div class="w-14 h-14 rounded-full flex items-center justify-center text-2xl" style="background: var(--accent); color: var(--accent-contrast)">👨‍🍳</div>`,
       escapeHtml(CV_EJEMPLO.nombre),
     )}
     ${chipsFeed(CV_EJEMPLO.ciudad, CV_EJEMPLO.email)}
@@ -129,13 +129,13 @@ export function crearCardEjemplo(ctaId: string): HTMLDivElement {
     <a
       href="/cv/ejemplo"
       class="mt-3 flex items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold transition-opacity hover:opacity-80 cursor-pointer touch-manipulation"
-      style="color: #f59e0b"
+      style="color: var(--accent-text)"
     >Ver CV completo →</a>
     <a
       id="${ctaId}"
       href="/login?registro=cv"
       class="mt-2 flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold transition-all active:scale-[0.98] cursor-pointer touch-manipulation"
-      style="background: #f59e0b; color: #ffffff"
+      style="background: var(--accent); color: var(--accent-contrast)"
     >Creá tu CV</a>
   `
   return card

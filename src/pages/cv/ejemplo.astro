@@ -84,7 +84,7 @@ const ogEjemplo = componerOgCv(ejemplo)
           <a
             href="/login?registro=cv"
             class="flex items-center justify-center gap-2 px-4 py-3 min-h-[48px] rounded-2xl text-sm font-bold transition-all active:scale-[0.98] cursor-pointer touch-manipulation"
-            style="background: #f59e0b; color: #ffffff"
+            style="background: var(--accent); color: var(--accent-contrast)"
           >
             Empezá a crear tu CV
           </a>
@@ -162,8 +162,8 @@ const ogEjemplo = componerOgCv(ejemplo)
     ) as HTMLButtonElement[]
     for (const boton of botones) {
       const activo = boton.dataset.formato === formatoActual
-      boton.style.background = activo ? '#f59e0b' : 'var(--elevated)'
-      boton.style.color = activo ? '#ffffff' : 'var(--tertiary)'
+      boton.style.background = activo ? 'var(--accent)' : 'var(--elevated)'
+      boton.style.color = activo ? 'var(--accent-contrast)' : 'var(--tertiary)'
       boton.style.border = `1px solid ${activo ? 'transparent' : 'var(--border-strong)'}`
       boton.style.boxShadow = activo ? '0 2px 6px rgba(0,0,0,0.08)' : 'none'
     }

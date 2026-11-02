@@ -11,9 +11,9 @@ import LogoBrand from '../../components/LogoBrand.astro'
       </div>
       <div
         class="w-14 h-14 mx-auto mb-6 rounded-full flex items-center justify-center"
-        style="background: rgba(16,185,129,0.12); border: 2px solid rgba(16,185,129,0.3)"
+        class="w-14 h-14 mx-auto mb-6 rounded-full flex items-center justify-center bg-accent-soft border-2 border-accent-border"
       >
-        <div class="w-7 h-7 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+        <div class="w-7 h-7 border-2 border-accent border-t-transparent rounded-full animate-spin"></div>
       </div>
       <p class="text-sm font-semibold" style="color: var(--primary)">
         Verificando tu link...
@@ -50,7 +50,7 @@ import LogoBrand from '../../components/LogoBrand.astro'
       </p>
       <a
         href="/recuperar"
-        class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-3 rounded-2xl text-sm transition-colors active:scale-[0.99]"
+        class="bg-accent hover:bg-accent-hover text-accent-contrast font-bold px-6 py-3 rounded-2xl text-sm transition-colors active:scale-[0.99]"
       >
         Solicitar nuevo link
       </a>
@@ -95,7 +95,7 @@ import LogoBrand from '../../components/LogoBrand.astro'
               required
               minlength="8"
               placeholder="Mín. 8 caracteres con letras y números"
-              class="w-full px-4 py-3 pr-12 rounded-2xl text-sm focus:outline-none focus:border-emerald-500 transition-colors"
+              class="w-full px-4 py-3 pr-12 rounded-2xl text-sm focus:outline-none focus:border-accent transition-colors"
               style="background: var(--elevated); color: var(--primary); border: 1px solid var(--border-strong)"
             />
             <button
@@ -136,7 +136,7 @@ import LogoBrand from '../../components/LogoBrand.astro'
               required
               minlength="8"
               placeholder="Repetí la contraseña"
-              class="w-full px-4 py-3 pr-12 rounded-2xl text-sm focus:outline-none focus:border-emerald-500 transition-colors"
+              class="w-full px-4 py-3 pr-12 rounded-2xl text-sm focus:outline-none focus:border-accent transition-colors"
               style="background: var(--elevated); color: var(--primary); border: 1px solid var(--border-strong)"
             />
             <button
@@ -166,7 +166,7 @@ import LogoBrand from '../../components/LogoBrand.astro'
           <button
             type="submit"
             id="btn-cambiar"
-            class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-3.5 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 transition-colors active:scale-[0.99] cursor-pointer"
+            class="w-full bg-accent hover:bg-accent-hover text-accent-contrast py-3.5 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 transition-colors active:scale-[0.99] cursor-pointer"
           >
             Cambiar contraseña
           </button>
@@ -201,7 +201,7 @@ import LogoBrand from '../../components/LogoBrand.astro'
       <p class="text-xs" style="color: var(--tertiary)">
         <a
           href="/mi-cv"
-          class="text-emerald-400 underline hover:text-emerald-300 transition-colors"
+          class="text-accent-text underline hover:text-accent-hover transition-colors"
         >
           Ir al panel de control
         </a>

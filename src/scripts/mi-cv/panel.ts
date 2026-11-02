@@ -62,12 +62,12 @@ export async function iniciarPanelMiCv() {
     pestanaMiCv?.classList.toggle('hidden', !micv)
     pestanaEjemplo?.classList.toggle('hidden', micv)
     if (tabMiCv) {
-      tabMiCv.style.background = micv ? '#f59e0b' : 'var(--elevated)'
-      tabMiCv.style.color = micv ? '#ffffff' : 'var(--tertiary)'
+      tabMiCv.style.background = micv ? 'var(--accent)' : 'var(--elevated)'
+      tabMiCv.style.color = micv ? 'var(--accent-contrast)' : 'var(--tertiary)'
     }
     if (tabEjemplo) {
-      tabEjemplo.style.background = micv ? 'var(--elevated)' : '#f59e0b'
-      tabEjemplo.style.color = micv ? 'var(--tertiary)' : '#ffffff'
+      tabEjemplo.style.background = micv ? 'var(--elevated)' : 'var(--accent)'
+      tabEjemplo.style.color = micv ? 'var(--tertiary)' : 'var(--accent-contrast)'
     }
   }
 
@@ -123,7 +123,7 @@ export async function iniciarPanelMiCv() {
   function pintarContadorSobreMi() {
     cvSobreMiContador.textContent = `${inputCvSobreMi.value.length}/${SOBRE_MI_MAX}`
     const lleno = inputCvSobreMi.value.length >= SOBRE_MI_MAX
-    cvSobreMiContador.style.color = lleno ? '#f59e0b' : 'var(--tertiary)'
+    cvSobreMiContador.style.color = lleno ? 'var(--accent-text)' : 'var(--tertiary)'
   }
 
   inputCvSobreMi.addEventListener('input', pintarContadorSobreMi)
@@ -225,7 +225,7 @@ export async function iniciarPanelMiCv() {
           ? 'Quitar de la cartelera'
           : 'Publicar en la cartelera'
       }
-      btnToggleCv.style.background = curriculum.activo ? '#ef4444' : '#f59e0b'
+      btnToggleCv.style.background = curriculum.activo ? '#ef4444' : 'var(--accent)'
       btnToggleCv.style.color = '#ffffff'
     }
 
@@ -424,8 +424,8 @@ export async function iniciarPanelMiCv() {
       ) as HTMLButtonElement[]
       for (const boton of botones) {
         const activo = boton.dataset.formato === formatoSeleccionado
-        boton.style.background = activo ? '#f59e0b' : 'var(--elevated)'
-        boton.style.color = activo ? '#ffffff' : 'var(--tertiary)'
+        boton.style.background = activo ? 'var(--accent)' : 'var(--elevated)'
+        boton.style.color = activo ? 'var(--accent-contrast)' : 'var(--tertiary)'
         boton.style.border = `1px solid ${activo ? 'transparent' : 'var(--border-strong)'}`
         boton.style.boxShadow = activo ? '0 2px 6px rgba(0,0,0,0.08)' : 'none'
       }

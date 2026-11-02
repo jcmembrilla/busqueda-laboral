@@ -35,8 +35,8 @@ const TAMANOS_AVATAR = { compacto: 44, normal: 96 }
 
 function avatarHtml(cv: Curriculum, compacto: boolean, lazy: boolean): string {
   const clases = compacto
-    ? 'w-11 h-11 shrink-0 rounded-full object-cover ring-2 ring-amber-500/30'
-    : 'w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover ring-4 ring-amber-500/30'
+    ? 'w-11 h-11 shrink-0 rounded-full object-cover ring-2 ring-accent/30'
+    : 'w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover ring-4 ring-accent/30'
   // Mismo criterio que la cartelera: acepta URLs públicas y data URLs legacy.
   // Antes acá solo se aceptaba https://, así que un CV con foto en data URL
   // mostraba iniciales en el detalle y el avatar en la cartelera.
@@ -55,9 +55,9 @@ function avatarHtml(cv: Curriculum, compacto: boolean, lazy: boolean): string {
   }
   const iniciales = calcularIniciales(cv.nombre || 'CV')
   const clasesInit = compacto
-    ? 'w-11 h-11 shrink-0 rounded-full flex items-center justify-center text-sm font-bold ring-2 ring-amber-500/30'
-    : 'w-20 h-20 sm:w-24 sm:h-24 rounded-full flex items-center justify-center text-3xl sm:text-4xl font-bold ring-4 ring-amber-500/30'
-  return `<div class="${clasesInit}" style="background:#f59e0b;color:#1f2937">${escapeHtml(iniciales)}</div>`
+    ? 'w-11 h-11 shrink-0 rounded-full flex items-center justify-center text-sm font-bold ring-2 ring-accent/30'
+    : 'w-20 h-20 sm:w-24 sm:h-24 rounded-full flex items-center justify-center text-3xl sm:text-4xl font-bold ring-4 ring-accent/30'
+  return `<div class="${clasesInit}" style="background:var(--accent);color:var(--accent-contrast)">${escapeHtml(iniciales)}</div>`
 }
 
 function chip(icono: string, valor: string): string {
@@ -65,15 +65,15 @@ function chip(icono: string, valor: string): string {
 }
 
 function bloqueClasico(titulo: string, contenido: string): string {
-  return `<div class="border-l-2 border-amber-500 pl-4 py-1 rounded-r-xl" style="background:var(--surface)"><p class="text-[10px] uppercase font-bold tracking-wider mb-1" style="color:#f59e0b">${titulo}</p><p class="text-sm leading-relaxed whitespace-pre-line" style="color:var(--secondary)">${escapeHtml(contenido)}</p></div>`
+  return `<div class="border-l-2 border-accent pl-4 py-1 rounded-r-xl" style="background:var(--surface)"><p class="text-[10px] uppercase font-bold tracking-wider mb-1" style="color:var(--accent-text)">${titulo}</p><p class="text-sm leading-relaxed whitespace-pre-line" style="color:var(--secondary)">${escapeHtml(contenido)}</p></div>`
 }
 
 function bloqueModerno(titulo: string, contenido: string): string {
-  return `<div class="rounded-xl overflow-hidden" style="background:var(--surface)"><p class="px-3 py-1.5 text-[10px] uppercase font-bold tracking-wider" style="color:#92400e;background:#f59e0b1a">${titulo}</p><p class="px-3 py-2.5 text-sm leading-relaxed whitespace-pre-line" style="color:var(--secondary)">${escapeHtml(contenido)}</p></div>`
+  return `<div class="rounded-xl overflow-hidden" style="background:var(--surface)"><p class="px-3 py-1.5 text-[10px] uppercase font-bold tracking-wider" style="color:var(--accent-text);background:var(--accent-soft)">${titulo}</p><p class="px-3 py-2.5 text-sm leading-relaxed whitespace-pre-line" style="color:var(--secondary)">${escapeHtml(contenido)}</p></div>`
 }
 
 function bloqueCompacto(titulo: string, contenido: string): string {
-  return `<div class="flex items-start gap-2.5"><span class="w-[88px] shrink-0 pt-0.5 text-[9px] uppercase font-bold tracking-wider" style="color:#f59e0b">${titulo}</span><p class="text-xs leading-relaxed whitespace-pre-line" style="color:var(--secondary)">${escapeHtml(contenido)}</p></div>`
+  return `<div class="flex items-start gap-2.5"><span class="w-[88px] shrink-0 pt-0.5 text-[9px] uppercase font-bold tracking-wider" style="color:var(--accent-text)">${titulo}</span><p class="text-xs leading-relaxed whitespace-pre-line" style="color:var(--secondary)">${escapeHtml(contenido)}</p></div>`
 }
 
 function bloques(cv: Curriculum, formato: FormatoCv): string {
@@ -141,7 +141,7 @@ function encabezado(cv: Curriculum, formato: FormatoCv, lazy: boolean): string {
   }
 
   if (formato === 'moderno') {
-    return `<div class="px-6 sm:px-8 pt-8" style="background:linear-gradient(180deg,#f59e0b1a,transparent)"><div class="flex flex-col items-center text-center"><div class="rounded-full p-1" style="border:2px solid #f59e0b">${avatarHtml(cv, false, lazy)}</div>${nombre}</div></div>`
+    return `<div class="px-6 sm:px-8 pt-8" style="background:linear-gradient(180deg,var(--accent-soft),transparent)"><div class="flex flex-col items-center text-center"><div class="rounded-full p-1" style="border:2px solid var(--accent)">${avatarHtml(cv, false, lazy)}</div>${nombre}</div></div>`
   }
 
   // clasico: header centrado simple

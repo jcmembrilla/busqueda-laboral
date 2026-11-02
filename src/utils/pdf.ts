@@ -33,8 +33,8 @@ async function dibujarIconoSvg(
   await doc.svg(svgEl, { x, y, width: size, height: size })
 }
 
-const AMBAR = '#d97706'
-const AMBAR_RGB = [217, 119, 6] as const
+const ACENTO = '#4f46e5' // indigo-600: mismo acento que --accent en .light (el PDF es fondo claro)
+const ACENTO_RGB = [79, 70, 229] as const
 const TINTA = '#1f2937'
 const GRIS = '#6b7280'
 
@@ -80,11 +80,11 @@ function nombreArchivo(nombre: string): string {
 }
 
 function dibujarIniciales(doc: jsPDF, iniciales: string, cx: number, cy: number, radio: number) {
-  doc.setFillColor(245, 158, 11)
+  doc.setFillColor(ACENTO_RGB[0], ACENTO_RGB[1], ACENTO_RGB[2])
   doc.circle(cx, cy, radio, 'F')
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(18)
-  doc.setTextColor(31, 41, 55)
+  doc.setTextColor(255, 255, 255)
   doc.text(iniciales, cx, cy + 2.2, { align: 'center' })
 }
 
@@ -274,13 +274,13 @@ function dibujarSeccionLateral(
   const { doc } = ctx
   y = chequearPagina(doc, y, 25)
 
-  doc.setDrawColor(AMBAR)
+  doc.setDrawColor(ACENTO)
   doc.setLineWidth(0.8)
   doc.line(MARGEN_X, y, MARGEN_X, y + 14)
 
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(10)
-  doc.setTextColor(AMBAR)
+  doc.setTextColor(ACENTO)
   doc.text(titulo, MARGEN_X + 5, y + 4)
 
   y += 8
@@ -309,8 +309,8 @@ function dibujarSeccionTinted(
   const { doc } = ctx
   y = chequearPagina(doc, y, 25)
 
-  doc.setFillColor(AMBAR_RGB[0], AMBAR_RGB[1], AMBAR_RGB[2])
-  doc.setDrawColor(AMBAR_RGB[0], AMBAR_RGB[1], AMBAR_RGB[2])
+  doc.setFillColor(ACENTO_RGB[0], ACENTO_RGB[1], ACENTO_RGB[2])
+  doc.setDrawColor(ACENTO_RGB[0], ACENTO_RGB[1], ACENTO_RGB[2])
   doc.roundedRect(MARGEN_X, y, ANCHO_CONTENIDO, 6, 1, 1, 'DF')
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(9)
@@ -384,14 +384,14 @@ async function dibujarCvClasico(ctx: Ctx): Promise<void> {
   const lineasNombre = doc.splitTextToSize(ctx.nombre, ANCHO_CONTENIDO) as string[]
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(22)
-  doc.setTextColor(AMBAR)
+  doc.setTextColor(ACENTO)
   doc.text(lineasNombre, ANCHO_PAGINA / 2, y, {
     align: 'center',
     lineHeightFactor: 1.2,
   })
   y += lineasNombre.length * 22 * 0.3528 * 1.2 + 2
 
-  doc.setDrawColor(AMBAR)
+  doc.setDrawColor(ACENTO)
   doc.setLineWidth(0.5)
   doc.line(MARGEN_X, y, ANCHO_PAGINA - MARGEN_X, y)
   y += 8
@@ -411,7 +411,7 @@ async function dibujarCvModerno(ctx: Ctx): Promise<void> {
   const { doc } = ctx
 
   // Banda de color superior
-  doc.setFillColor(AMBAR_RGB[0], AMBAR_RGB[1], AMBAR_RGB[2])
+  doc.setFillColor(ACENTO_RGB[0], ACENTO_RGB[1], ACENTO_RGB[2])
   doc.rect(0, 0, ANCHO_PAGINA, 26, 'F')
 
   doc.setTextColor(255, 255, 255)
@@ -453,7 +453,7 @@ async function dibujarCvCompacto(ctx: Ctx): Promise<void> {
   const lineasNombre = doc.splitTextToSize(ctx.nombre, ANCHO_CONTENIDO) as string[]
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(20)
-  doc.setTextColor(AMBAR)
+  doc.setTextColor(ACENTO)
   doc.text(lineasNombre, ANCHO_PAGINA / 2, y, { align: 'center' })
 
   if (cv.ciudad || cv.email) {

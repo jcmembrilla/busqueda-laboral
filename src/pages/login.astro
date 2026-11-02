@@ -13,10 +13,10 @@ const registro = Astro.url.searchParams.get('registro') === 'cv'
       class="w-full rounded-3xl p-6 sm:p-8"
       style="background:var(--elevated);border:1px solid var(--border)"
     >
-      <a href="/" class="text-sm font-semibold" style="color:#b87912">
+      <a href="/" class="text-sm font-semibold" style="color:var(--accent-text)">
         ← Volver a la cartelera
       </a>
-      <p class="mt-7 text-xs font-bold uppercase tracking-[0.16em]" style="color:#b87912">
+      <p class="mt-7 text-xs font-bold uppercase tracking-[0.16em]" style="color:var(--accent-text)">
         Búsqueda Laboral
       </p>
       <h1 id="auth-title" class="mt-2 text-2xl font-bold">
@@ -59,8 +59,8 @@ const registro = Astro.url.searchParams.get('registro') === 'cv'
         <button
           id="auth-submit"
           type="submit"
-          class="w-full rounded-xl px-4 py-3 font-bold text-white"
-          style="background:#b87912"
+          class="w-full rounded-xl px-4 py-3 font-bold text-accent-contrast"
+          style="background:var(--accent)"
         >
           {registro ? 'Crear cuenta' : 'Iniciar sesión'}
         </button>
@@ -70,7 +70,7 @@ const registro = Astro.url.searchParams.get('registro') === 'cv'
         id="auth-toggle"
         type="button"
         class="mt-5 w-full py-2 text-sm font-semibold"
-        style="color:#b87912"
+        style="color:var(--accent-text)"
       >
         {registro ? 'Ya tengo cuenta: ingresar' : 'No tengo cuenta: registrarme'}
       </button>
