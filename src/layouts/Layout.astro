@@ -100,12 +100,18 @@ const jsonLd = {
 </html>
 
 <script>
+  // El tema va en su propio script a propósito: NO importa supabase. Si la config
+  // de Supabase falta o falla, el módulo muere igual, pero el tema y el toggle
+  // siguen funcionando (T-10).
   import { initTheme, initThemeToggle } from '../utils/theme'
-  import { supabase } from '../utils/supabase'
-  import { createIcons, MapPin, LogOut, MessageCircle, TriangleAlert, Check, Search } from 'lucide'
 
   initTheme()
   initThemeToggle()
+</script>
+
+<script>
+  import { supabase } from '../utils/supabase'
+  import { createIcons, MapPin, LogOut, MessageCircle, TriangleAlert, Check, Search } from 'lucide'
 
   supabase.auth.onAuthStateChange((event) => {
     if (event === 'SIGNED_OUT') {
