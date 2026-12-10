@@ -20,13 +20,16 @@ const ICONOS = {
 
 // Etiqueta y color del rubro. Uso interno (filtro de cartelera / match futuro):
 // no se muestra en el CV visible.
-export function etiquetaRubro(rubro: Curriculum['rubro']): string {
-  if (!rubro) return ''
-  return CATEGORIAS.find((cat) => cat.value === rubro)?.label || 'Otros'
+export function etiquetaRubro(rubros: Curriculum['rubros']): string {
+  if (!rubros || rubros.length === 0) return ''
+  return rubros
+    .map((r) => CATEGORIAS.find((cat) => cat.value === r)?.label || 'Otros')
+    .join(', ')
 }
 
-export function colorRubro(rubro: Curriculum['rubro']) {
-  return COLORES_CATEGORIAS[rubro as keyof typeof COLORES_CATEGORIAS] || COLORES_CATEGORIAS.otros
+export function colorRubro(rubros: Curriculum['rubros']) {
+  const first = rubros?.[0]
+  return COLORES_CATEGORIAS[first as keyof typeof COLORES_CATEGORIAS] || COLORES_CATEGORIAS.otros
 }
 
 // Tamaño en px del avatar, para el width/height del <img>. Reservar la caja evita

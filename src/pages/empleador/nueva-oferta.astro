@@ -1,0 +1,95 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import Header from '../../components/Header.astro'
+import Footer from '../../components/Footer.astro'
+---
+
+<Layout title="Nueva oferta | Búsqueda Laboral" description="Creá una oferta de empleo (demo local).">
+  <main class="mx-auto min-h-dvh w-full max-w-3xl px-4 py-6 sm:px-6">
+    <Header showLocalidad={false} backHref="/empleador" backLabel="Panel" />
+
+    <section class="mt-4 rounded-3xl p-6 sm:p-8" style="background:var(--elevated);border:1px solid var(--border);box-shadow:var(--card-shadow)">
+      <p class="text-xs font-bold uppercase tracking-[0.16em]" style="color:var(--accent-text)">Demo local</p>
+      <h1 class="mt-2 text-2xl font-bold" style="color:var(--primary)">Publicar oferta</h1>
+      <p class="mt-2 text-sm" style="color:var(--secondary)">Esta oferta se guarda solo en este navegador hasta conectar Supabase.</p>
+
+      <form id="offer-form" class="mt-6 space-y-4">
+        <div>
+          <label class="mb-1.5 block text-sm font-medium" for="titulo" style="color:var(--primary)">Título del puesto *</label>
+          <input id="titulo" required maxlength="80" class="w-full rounded-xl border px-4 py-3 text-sm" style="background:var(--surface);border-color:var(--border-strong);color:var(--primary)" placeholder="Ej: Vendedor/a de salón" />
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="mb-1.5 block text-sm font-medium" for="empresa" style="color:var(--primary)">Empresa *</label>
+            <input id="empresa" required maxlength="80" class="w-full rounded-xl border px-4 py-3 text-sm" style="background:var(--surface);border-color:var(--border-strong);color:var(--primary)" placeholder="Ej: Comercio Central" />
+          </div>
+          <div>
+            <label class="mb-1.5 block text-sm font-medium" for="ciudad" style="color:var(--primary)">Ciudad *</label>
+            <input id="ciudad" required maxlength="80" class="w-full rounded-xl border px-4 py-3 text-sm" style="background:var(--surface);border-color:var(--border-strong);color:var(--primary)" placeholder="Ej: Córdoba" />
+          </div>
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium" for="rubro" style="color:var(--primary)">Rubro</label>
+          <select id="rubro" class="w-full rounded-xl border px-4 py-3 text-sm" style="background:var(--surface);border-color:var(--border-strong);color:var(--primary)">
+            <option value="">Seleccionar</option>
+            <option>Comercio</option><option>Gastronomía</option><option>Administración</option><option>Servicios</option><option>Tecnología</option><option>Otro</option>
+          </select>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="mb-1.5 block text-sm font-medium" for="modalidad" style="color:var(--primary)">Modalidad</label>
+            <select id="modalidad" class="w-full rounded-xl border px-4 py-3 text-sm" style="background:var(--surface);border-color:var(--border-strong);color:var(--primary)">
+              <option>Presencial</option><option>Híbrido</option><option>Remoto</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-1.5 block text-sm font-medium" for="tipo" style="color:var(--primary)">Tipo</label>
+            <select id="tipo" class="w-full rounded-xl border px-4 py-3 text-sm" style="background:var(--surface);border-color:var(--border-strong);color:var(--primary)">
+              <option>Tiempo completo</option><option>Medio tiempo</option><option>Por horas</option><option>Temporal</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium" for="descripcion" style="color:var(--primary)">Descripción</label>
+          <textarea id="descripcion" rows="4" maxlength="500" class="w-full rounded-xl border px-4 py-3 text-sm" style="background:var(--surface);border-color:var(--border-strong);color:var(--primary)" placeholder="Tareas, requisitos, horario..."></textarea>
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium" for="estado" style="color:var(--primary)">Estado</label>
+          <select id="estado" class="w-full rounded-xl border px-4 py-3 text-sm" style="background:var(--surface);border-color:var(--border-strong);color:var(--primary)">
+            <option value="publicada">Publicada</option><option value="borrador">Borrador</option>
+          </select>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="submit" class="flex-1 rounded-xl px-4 py-3 text-sm font-bold text-accent-contrast" style="background:var(--accent)">Guardar oferta</button>
+          <a href="/empleador" class="rounded-xl px-4 py-3 text-sm font-bold" style="background:var(--surface);color:var(--secondary);border:1px solid var(--border-strong)">Cancelar</a>
+        </div>
+      </form>
+    </section>
+
+    <Footer />
+  </main>
+</Layout>
+
+<script>
+  type MockOffer = { id: string; titulo: string; empresa: string; ciudad: string; rubro?: string; modalidad: string; tipo: string; estado: 'publicada' | 'borrador'; creadaEn: string }
+  const KEY = 'bl_mock_offers'
+  const form = document.getElementById('offer-form') as HTMLFormElement | null
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault()
+    const get = (id: string) => (document.getElementById(id) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement).value.trim()
+    const oferta: MockOffer = {
+      id: crypto.randomUUID(),
+      titulo: get('titulo'),
+      empresa: get('empresa'),
+      ciudad: get('ciudad'),
+      rubro: get('rubro') || undefined,
+      modalidad: get('modalidad'),
+      tipo: get('tipo'),
+      estado: get('estado') as MockOffer['estado'],
+      creadaEn: new Date().toISOString(),
+    }
+    const prev = JSON.parse(localStorage.getItem(KEY) || '[]') as MockOffer[]
+    localStorage.setItem(KEY, JSON.stringify([oferta, ...prev]))
+    window.location.assign('/empleador')
+  })
+</script>

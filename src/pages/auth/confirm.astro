@@ -1,57 +1,80 @@
 ---
-import Layout from '../../layouts/Layout.astro'
+import AuthShell from '../../components/auth/AuthShell.astro'
 ---
 
-<Layout
-  title="Confirmar cuenta | Búsqueda Laboral"
-  description="Confirmación de cuenta de Búsqueda Laboral."
+<AuthShell
+  pageTitle="Confirmar cuenta | Búsqueda Laboral"
+  title="Confirmando tu cuenta"
+  description="Estamos verificando tu correo."
+  titleId="confirm-title"
+  descriptionId="confirm-message"
+  backHref="/login"
+  backLabel="Ir a login"
 >
-  <main class="mx-auto flex min-h-dvh max-w-md items-center px-6 py-12">
-    <section
-      class="w-full rounded-3xl p-8 text-center"
-      style="background:var(--elevated);border:1px solid var(--border)"
-      aria-live="polite"
+  <div class="text-center">
+    <div
+      id="confirm-spinner"
+      class="mx-auto mb-5 h-10 w-10 animate-spin rounded-full border-4 border-accent border-t-transparent"
+    ></div>
+    <a
+      id="confirm-link"
+      class="hidden min-h-11 items-center justify-center rounded-xl px-5 font-semibold bg-accent text-accent-contrast hover:bg-accent-hover transition-colors"
+      href="/login"
     >
-      <div
-        id="confirm-spinner"
-        class="mx-auto mb-5 h-10 w-10 animate-spin rounded-full border-4 border-accent border-t-transparent"
-      ></div>
-      <h1 id="confirm-title" class="text-xl font-bold">
-        Confirmando tu cuenta
-      </h1>
-      <p id="confirm-message" class="mt-2 text-sm" style="color:var(--secondary)">
-        Estamos verificando tu correo.
-      </p>
-      <a
-        id="confirm-link"
-        class="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl px-5 font-semibold bg-accent text-accent-contrast hover:bg-accent-hover transition-colors"
-        href="/login"
-        hidden
-      >
-        Ir a iniciar sesión
-      </a>
-    </section>
-  </main>
-</Layout>
+      Ir a iniciar sesión
+    </a>
+  </div>
+</AuthShell>
 
 <script>
   import { supabase } from '../../utils/supabase'
+  import { traducirError, traducirErrorDescripcion } from '../../services/error.service'
+  import { marcarSesionActivaHint, sanitizarRedirectInterno } from '../../services/auth.service'
 
   const title = document.getElementById('confirm-title')
   const message = document.getElementById('confirm-message')
   const spinner = document.getElementById('confirm-spinner')
   const link = document.getElementById('confirm-link') as HTMLAnchorElement
 
-  const { data, error } = await supabase.auth.getSession()
-  if (data.session && !error) {
-    window.location.replace('/mi-cv')
-  } else {
+  function mostrarFallo(texto: string) {
     if (title) title.textContent = 'No pudimos confirmar la cuenta'
-    if (message) {
-      message.textContent =
-        'El enlace puede haber vencido o ya fue utilizado. Iniciá sesión o pedí uno nuevo.'
-    }
+    if (message) message.textContent = texto
     spinner?.classList.add('hidden')
-    link.hidden = false
+    link.classList.remove('hidden')
+    link.classList.add('inline-flex')
+  }
+
+  const params = new URLSearchParams(window.location.search)
+  const hashParams = new URLSearchParams(window.location.hash.slice(1))
+  const next = sanitizarRedirectInterno(params.get('next') ?? hashParams.get('next'))
+  link.href = `/login?next=${encodeURIComponent(next)}`
+
+  const errorCode =
+    params.get('error_code') ?? params.get('error') ?? hashParams.get('error_code') ?? hashParams.get('error')
+  const errorDescription =
+    params.get('error_description') ?? hashParams.get('error_description') ?? ''
+
+  if (errorCode) {
+    mostrarFallo(traducirErrorDescripcion(errorDescription || errorCode))
+  } else {
+    const code = params.get('code')
+    let exchangeError: string | null = null
+    if (code) {
+      const { error } = await supabase.auth.exchangeCodeForSession(code)
+      if (error) exchangeError = traducirError(error)
+    }
+
+    const { data, error } = await supabase.auth.getSession()
+    if (data.session && !error) {
+      marcarSesionActivaHint(true)
+      window.location.replace(next)
+    } else {
+      mostrarFallo(
+        exchangeError ||
+          (error
+            ? traducirError(error)
+            : 'El enlace puede haber vencido o ya fue utilizado. Iniciá sesión o pedí uno nuevo.'),
+      )
+    }
   }
 </script>

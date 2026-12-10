@@ -12,6 +12,56 @@ async function obtenerCiudadPorCoordenadas(lat: number, lng: number): Promise<st
   }
 }
 
+function mismaCiudad(a: string, b: string): boolean {
+  return normalizarCiudad(a) === normalizarCiudad(b)
+}
+
+async function resolverCiudadDetectada(ciudad: string): Promise<string> {
+  const ciudadNorm = normalizarCiudad(ciudad)
+
+  // 1) Si ya hay CVs en esa ciudad, usar el nombre exacto guardado (mejor match para el filtro).
+  try {
+    const res = await fetch('/api/ciudades')
+    if (res.ok) {
+      const ciudades = (await res.json()) as unknown
+      if (Array.isArray(ciudades)) {
+        const matchActivo = (ciudades as string[]).find(
+          (c) => typeof c === 'string' && mismaCiudad(c, ciudad),
+        )
+        if (matchActivo) return matchActivo
+      }
+    }
+  } catch {
+    // seguimos con fallback
+  }
+
+  // 2) Buscar nombre canónico en el catálogo de localidades (formato "Nombre (Provincia)").
+  try {
+    const res = await fetch(`/api/ciudades?q=${encodeURIComponent(ciudad)}`)
+    if (res.ok) {
+      const data = (await res.json()) as Array<{ nombre?: string; provincia?: string }>
+      if (Array.isArray(data)) {
+        const match = data.find(
+          (item) => typeof item?.nombre === 'string' && mismaCiudad(item.nombre, ciudadNorm),
+        )
+        if (match?.nombre) {
+          return match.provincia ? `${match.nombre} (${match.provincia})` : match.nombre
+        }
+        // Si no hay match exacto por nombre, usar el primer resultado razonable.
+        const primero = data[0]
+        if (primero?.nombre && mismaCiudad(primero.nombre, ciudadNorm)) {
+          return primero.provincia ? `${primero.nombre} (${primero.provincia})` : primero.nombre
+        }
+      }
+    }
+  } catch {
+    // seguimos con fallback
+  }
+
+  // 3) Fallback: devolver la localidad detectada tal cual.
+  return ciudad.trim()
+}
+
 export async function detectarLocalidad(ciudadesValidas: string[]): Promise<string | null> {
   if (typeof navigator === 'undefined') return null
 
@@ -22,7 +72,6 @@ export async function detectarLocalidad(ciudadesValidas: string[]): Promise<stri
   if (!ciudad) return null
 
   const ciudadNorm = normalizarCiudad(ciudad)
-
   const matchDb = ciudadesValidas.find((c) => normalizarCiudad(c) === ciudadNorm)
   if (matchDb) return matchDb
 
@@ -35,21 +84,13 @@ export async function detectarLocalidad(ciudadesValidas: string[]): Promise<stri
 export async function detectarLocalidadDesdeApi(): Promise<string | null> {
   if (typeof navigator === 'undefined') return null
 
-  // La lista de ciudades activas sale de la API (CVs publicados): así la
-  // detección sólo acepta localidades donde ya hay CVs, igual que el
-  // autocompletado. Antes acá se consultaba la tabla `profiles` de Comercio
-  // Local, que en este proyecto nuevo no existe.
-  try {
-    const res = await fetch('/api/ciudades')
-    if (!res.ok) return null
-    const ciudades = (await res.json()) as string[]
-    if (!Array.isArray(ciudades) || ciudades.length === 0) return null
+  const coords = await obtenerCoordenadas()
+  if (!coords) return null
 
-    return detectarLocalidad(ciudades)
-  } catch {
-    console.warn('[geolocation] Error al consultar /api/ciudades')
-    return null
-  }
+  const ciudad = await obtenerCiudadPorCoordenadas(coords.latitude, coords.longitude)
+  if (!ciudad) return null
+
+  return resolverCiudadDetectada(ciudad)
 }
 
 async function obtenerCoordenadas(): Promise<{

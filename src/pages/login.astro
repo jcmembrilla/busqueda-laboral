@@ -1,93 +1,133 @@
 ---
-import Layout from '../layouts/Layout.astro'
+import AuthShell from '../components/auth/AuthShell.astro'
 
 const registro = Astro.url.searchParams.get('registro') === 'cv'
+const nextParam = Astro.url.searchParams.get('next') ?? '/mi-cv'
 ---
 
-<Layout
-  title="Ingresar o crear cuenta | Búsqueda Laboral"
-  description="Creá y compartí tu CV para encontrar oportunidades laborales en tu zona."
+<AuthShell
+  pageTitle="Ingresar o crear cuenta | Búsqueda Laboral"
+  title={registro ? 'Creá tu cuenta' : 'Ingresá a tu cuenta'}
+  description={registro
+    ? 'Un paso más para crear y publicar tu CV.'
+    : 'Gestioná tu CV y mantené tus datos al día.'}
+  titleId="auth-title"
+  descriptionId="auth-description"
 >
-  <main class="mx-auto flex min-h-dvh max-w-md items-center px-4 py-10">
-    <section
-      class="w-full rounded-3xl p-6 sm:p-8"
-      style="background:var(--elevated);border:1px solid var(--border)"
-    >
-      <a href="/" class="text-sm font-semibold" style="color:var(--accent-text)">
-        ← Volver a la cartelera
-      </a>
-      <p class="mt-7 text-xs font-bold uppercase tracking-[0.16em]" style="color:var(--accent-text)">
-        Búsqueda Laboral
-      </p>
-      <h1 id="auth-title" class="mt-2 text-2xl font-bold">
-        {registro ? 'Creá tu cuenta' : 'Ingresá a tu cuenta'}
-      </h1>
-      <p id="auth-description" class="mt-2 text-sm" style="color:var(--secondary)">
-        {registro
-          ? 'Un paso más para crear y publicar tu CV.'
-          : 'Gestioná tu CV y mantené tus datos al día.'}
-      </p>
+  <div
+    id="auth-message"
+    class="mb-5 hidden rounded-xl p-3 text-sm"
+    role="status"
+    aria-live="polite"
+  ></div>
 
-      <div id="auth-message" class="mt-5 hidden rounded-xl p-3 text-sm" role="status"></div>
-      <form id="auth-form" class="mt-5 space-y-4" data-registro={registro ? 'true' : 'false'}>
-        <label class="block text-sm font-medium" for="email">
-          Correo electrónico
-        </label>
-        <input
-          id="email"
-          class="w-full rounded-xl border px-4 py-3"
-          style="background:var(--surface);border-color:var(--border-strong);color:var(--primary)"
-          type="email"
-          autocomplete="email"
-          required
-        />
-        <label class="block text-sm font-medium" for="password">
-          Contraseña
-        </label>
+  <form
+    id="auth-form"
+    class="space-y-4"
+    data-registro={registro ? 'true' : 'false'}
+    data-next={nextParam}
+  >
+    <div>
+      <label class="mb-1.5 block text-sm font-medium" for="email" style="color:var(--primary)">
+        Correo electrónico
+      </label>
+      <input
+        id="email"
+        class="w-full rounded-xl border px-4 py-3 text-sm focus:outline-none focus:ring-2"
+        style="background:var(--surface);border-color:var(--border-strong);color:var(--primary);--tw-ring-color:var(--accent)"
+        type="email"
+        autocomplete="email"
+        inputmode="email"
+        aria-describedby="email-error"
+        required
+      />
+      <p id="email-error" class="mt-1.5 hidden text-xs" style="color:var(--alert-error-text)"></p>
+    </div>
+
+    <div>
+      <label class="mb-1.5 block text-sm font-medium" for="password" style="color:var(--primary)">
+        Contraseña
+      </label>
+      <div class="relative">
         <input
           id="password"
-          class="w-full rounded-xl border px-4 py-3"
-          style="background:var(--surface);border-color:var(--border-strong);color:var(--primary)"
+          class="w-full rounded-xl border px-4 py-3 pr-16 text-sm focus:outline-none focus:ring-2"
+          style="background:var(--surface);border-color:var(--border-strong);color:var(--primary);--tw-ring-color:var(--accent)"
           type="password"
           autocomplete={registro ? 'new-password' : 'current-password'}
           minlength="8"
+          aria-describedby="password-error password-hint"
           required
         />
-        <p id="password-hint" class="hidden text-xs" style="color:var(--tertiary)">
-          Usá al menos 8 caracteres, con letras y números.
-        </p>
         <button
-          id="auth-submit"
-          type="submit"
-          class="w-full rounded-xl px-4 py-3 font-bold text-accent-contrast"
-          style="background:var(--accent)"
+          id="toggle-password"
+          type="button"
+          class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold"
+          style="color:var(--accent-text)"
+          aria-label="Mostrar contraseña"
         >
-          {registro ? 'Crear cuenta' : 'Iniciar sesión'}
+          Mostrar
         </button>
-      </form>
+      </div>
+      <p id="password-error" class="mt-1.5 hidden text-xs" style="color:var(--alert-error-text)"></p>
+      <div id="password-hint" class="mt-2 hidden space-y-1 text-xs" style="color:var(--tertiary)">
+        <p id="req-length">• Al menos 8 caracteres</p>
+        <p id="req-letter">• Al menos una letra</p>
+        <p id="req-number">• Al menos un número</p>
+      </div>
+    </div>
 
-      <button
-        id="auth-toggle"
-        type="button"
-        class="mt-5 w-full py-2 text-sm font-semibold"
-        style="color:var(--accent-text)"
-      >
-        {registro ? 'Ya tengo cuenta: ingresar' : 'No tengo cuenta: registrarme'}
-      </button>
-      <a
-        id="forgot-password"
-        href="/recuperar"
-        class:list={['mt-2 block text-center text-sm underline', registro && 'hidden']}
-        style="color:var(--tertiary)"
-      >
-        ¿Olvidaste tu contraseña?
-      </a>
-    </section>
-  </main>
-</Layout>
+    <button
+      id="auth-submit"
+      type="submit"
+      class="w-full rounded-xl px-4 py-3 font-bold text-accent-contrast transition-opacity disabled:opacity-60"
+      style="background:var(--accent)"
+    >
+      {registro ? 'Crear cuenta' : 'Iniciar sesión'}
+    </button>
+
+    <button
+      id="resend-confirmation"
+      type="button"
+      class="hidden w-full rounded-xl px-4 py-3 text-sm font-semibold"
+      style="background:var(--surface);color:var(--primary);border:1px solid var(--border-strong)"
+    >
+      Reenviar correo de confirmación
+    </button>
+  </form>
+
+  <div class="mt-6 space-y-2 text-center">
+    <button
+      id="auth-toggle"
+      type="button"
+      class="w-full py-2 text-sm font-semibold"
+      style="color:var(--accent-text)"
+    >
+      {registro ? 'Ya tengo cuenta: ingresar' : 'No tengo cuenta: registrarme'}
+    </button>
+    <a
+      id="forgot-password"
+      href={`/recuperar?next=${encodeURIComponent(nextParam)}`}
+      class:list={['block text-sm underline', registro && 'hidden']}
+      style="color:var(--tertiary)"
+    >
+      ¿Olvidaste tu contraseña?
+    </a>
+  </div>
+
+  <p slot="footer">
+    Al continuar, aceptás usar la plataforma de forma responsable.
+  </p>
+</AuthShell>
 
 <script>
-  import { iniciarSesion, registrarCuenta } from '../services/auth.service'
+  import {
+    iniciarSesion,
+    obtenerSesionActiva,
+    reenviarConfirmacion,
+    registrarCuenta,
+    sanitizarRedirectInterno,
+  } from '../services/auth.service'
 
   const form = document.getElementById('auth-form') as HTMLFormElement
   const emailInput = document.getElementById('email') as HTMLInputElement
@@ -99,9 +139,64 @@ const registro = Astro.url.searchParams.get('registro') === 'cv'
   const title = document.getElementById('auth-title')
   const description = document.getElementById('auth-description')
   const message = document.getElementById('auth-message')
+  const resendBtn = document.getElementById('resend-confirmation') as HTMLButtonElement | null
+  const togglePassword = document.getElementById('toggle-password') as HTMLButtonElement | null
+  const reqLength = document.getElementById('req-length')
+  const reqLetter = document.getElementById('req-letter')
+  const reqNumber = document.getElementById('req-number')
+  const emailError = document.getElementById('email-error')
+  const passwordError = document.getElementById('password-error')
 
-  // El modo inicial lo marca el server con data-registro (viene de ?registro=cv).
+  function setFieldError(input: HTMLInputElement, el: HTMLElement | null, msg: string | null) {
+    if (!el) return
+    if (msg) {
+      el.textContent = msg
+      el.classList.remove('hidden')
+      input.setAttribute('aria-invalid', 'true')
+    } else {
+      el.textContent = ''
+      el.classList.add('hidden')
+      input.removeAttribute('aria-invalid')
+    }
+  }
+
+  function validarEmailCampo(): boolean {
+    const value = emailInput.value.trim()
+    if (!value) {
+      setFieldError(emailInput, emailError, 'Ingresá tu correo electrónico.')
+      return false
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) {
+      setFieldError(emailInput, emailError, 'Ingresá un correo electrónico válido.')
+      return false
+    }
+    setFieldError(emailInput, emailError, null)
+    return true
+  }
+
+  function validarPasswordCampo(): boolean {
+    const value = passwordInput.value
+    if (!value) {
+      setFieldError(passwordInput, passwordError, 'Ingresá tu contraseña.')
+      return false
+    }
+    if (isRegister) {
+      if (value.length < 8 || !/[a-z]/i.test(value) || !/\d/.test(value)) {
+        setFieldError(passwordInput, passwordError, 'Usá al menos 8 caracteres, con letras y números.')
+        return false
+      }
+    }
+    setFieldError(passwordInput, passwordError, null)
+    return true
+  }
+
+  const next = sanitizarRedirectInterno(form.dataset.next)
   let isRegister = form.dataset.registro === 'true'
+
+  const sesion = await obtenerSesionActiva().catch(() => null)
+  if (sesion) {
+    window.location.replace(next)
+  }
 
   function showMessage(text: string, isError = false) {
     if (!message) return
@@ -109,6 +204,19 @@ const registro = Astro.url.searchParams.get('registro') === 'cv'
     message.classList.remove('hidden')
     message.style.background = isError ? 'var(--alert-error-bg)' : 'var(--alert-success-bg)'
     message.style.color = isError ? 'var(--alert-error-text)' : 'var(--alert-success-text)'
+  }
+
+  function pintarRequisitosPassword() {
+    const value = passwordInput.value
+    const checks = [
+      [reqLength, value.length >= 8],
+      [reqLetter, /[a-z]/i.test(value)],
+      [reqNumber, /\d/.test(value)],
+    ] as const
+    for (const [el, ok] of checks) {
+      if (!el) continue
+      el.style.color = ok ? 'var(--alert-success-text)' : 'var(--tertiary)'
+    }
   }
 
   function paintMode() {
@@ -122,22 +230,62 @@ const registro = Astro.url.searchParams.get('registro') === 'cv'
     toggle.textContent = isRegister ? 'Ya tengo cuenta: ingresar' : 'No tengo cuenta: registrarme'
     hint?.classList.toggle('hidden', !isRegister)
     forgot?.classList.toggle('hidden', isRegister)
+    resendBtn?.classList.add('hidden')
     if (message) message.classList.add('hidden')
+    setFieldError(emailInput, emailError, null)
+    setFieldError(passwordInput, passwordError, null)
+    pintarRequisitosPassword()
   }
+
+  togglePassword?.addEventListener('click', () => {
+    const visible = passwordInput.type === 'text'
+    passwordInput.type = visible ? 'password' : 'text'
+    togglePassword.textContent = visible ? 'Mostrar' : 'Ocultar'
+    togglePassword.setAttribute('aria-label', visible ? 'Mostrar contraseña' : 'Ocultar contraseña')
+  })
+
+  emailInput.addEventListener('blur', validarEmailCampo)
+  emailInput.addEventListener('input', () => {
+    if (emailError && !emailError.classList.contains('hidden')) validarEmailCampo()
+  })
+  passwordInput.addEventListener('blur', validarPasswordCampo)
+  passwordInput.addEventListener('input', () => {
+    if (isRegister) pintarRequisitosPassword()
+    if (passwordError && !passwordError.classList.contains('hidden')) validarPasswordCampo()
+  })
 
   toggle.addEventListener('click', () => {
     isRegister = !isRegister
     paintMode()
   })
 
+  resendBtn?.addEventListener('click', async () => {
+    resendBtn.disabled = true
+    resendBtn.textContent = 'Enviando...'
+    try {
+      const res = await reenviarConfirmacion(emailInput.value, next)
+      showMessage(res.mensaje, !res.success)
+    } finally {
+      resendBtn.disabled = false
+      resendBtn.textContent = 'Reenviar correo de confirmación'
+    }
+  })
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault()
+    const emailOk = validarEmailCampo()
+    const passwordOk = validarPasswordCampo()
+    if (!emailOk || !passwordOk) {
+      ;(!emailOk ? emailInput : passwordInput).focus()
+      return
+    }
     submit.disabled = true
     submit.textContent = 'Un momento...'
+    resendBtn?.classList.add('hidden')
 
     try {
       const accion = isRegister
-        ? await registrarCuenta(emailInput.value, passwordInput.value)
+        ? await registrarCuenta(emailInput.value, passwordInput.value, next)
         : await iniciarSesion(emailInput.value, passwordInput.value)
 
       if (!accion.success) {
@@ -148,9 +296,10 @@ const registro = Astro.url.searchParams.get('registro') === 'cv'
         showMessage(
           'Te enviamos un correo para confirmar tu cuenta. Revisá también la carpeta de spam.',
         )
+        resendBtn?.classList.remove('hidden')
         return
       }
-      window.location.assign('/mi-cv')
+      window.location.assign(next)
     } catch (error) {
       showMessage(
         error instanceof Error

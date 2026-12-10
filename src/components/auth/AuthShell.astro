@@ -1,0 +1,69 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import LogoBrand from '../LogoBrand.astro'
+
+interface Props {
+  title?: string
+  pageTitle: string
+  description?: string
+  eyebrow?: string
+  backHref?: string
+  backLabel?: string
+  titleId?: string
+  descriptionId?: string
+}
+
+const {
+  title,
+  pageTitle,
+  description,
+  eyebrow = 'Búsqueda Laboral',
+  backHref = '/',
+  backLabel = 'Volver a la cartelera',
+  titleId,
+  descriptionId,
+} = Astro.props
+---
+
+<Layout title={pageTitle} description={description}>
+  <main class="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-4 py-8 sm:py-12">
+    <div class="mb-6 flex items-center justify-between gap-3">
+      <LogoBrand />
+      <a
+        href={backHref}
+        class="shrink-0 rounded-xl px-3 py-2 text-xs font-semibold transition-opacity hover:opacity-80"
+        style="background:var(--elevated);color:var(--secondary);border:1px solid var(--border-strong)"
+      >
+        {backLabel}
+      </a>
+    </div>
+
+    <section
+      class="w-full rounded-3xl p-6 shadow-sm sm:p-8"
+      style="background:var(--elevated);border:1px solid var(--border);box-shadow:var(--card-shadow)"
+    >
+      {title ? (
+        <>
+          <p class="text-xs font-bold uppercase tracking-[0.16em]" style="color:var(--accent-text)">
+            {eyebrow}
+          </p>
+          <h1 id={titleId} class="mt-2 text-2xl font-bold" style="color:var(--primary)">{title}</h1>
+          {description && (
+            <p id={descriptionId} class="mt-2 text-sm leading-relaxed" style="color:var(--secondary)">
+              {description}
+            </p>
+          )}
+          <div class="mt-6">
+            <slot />
+          </div>
+        </>
+      ) : (
+        <slot />
+      )}
+    </section>
+
+    <div class="mt-6 text-center text-xs" style="color:var(--tertiary)">
+      <slot name="footer" />
+    </div>
+  </main>
+</Layout>

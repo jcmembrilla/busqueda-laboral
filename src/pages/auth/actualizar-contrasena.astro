@@ -1,217 +1,159 @@
 ---
-import Layout from '../../layouts/Layout.astro'
-import LogoBrand from '../../components/LogoBrand.astro'
+import AuthShell from '../../components/auth/AuthShell.astro'
 ---
 
-<Layout title="Búsqueda Laboral - Nueva contraseña">
-  <main class="max-w-md mx-auto px-6 pt-16 pb-12 flex flex-col min-h-dvh items-center justify-center">
-    <div id="estado-cargando" class="text-center">
-      <div class="mb-6">
-        <LogoBrand />
-      </div>
-      <div
-        class="w-14 h-14 mx-auto mb-6 rounded-full flex items-center justify-center"
-        class="w-14 h-14 mx-auto mb-6 rounded-full flex items-center justify-center bg-accent-soft border-2 border-accent-border"
-      >
-        <div class="w-7 h-7 border-2 border-accent border-t-transparent rounded-full animate-spin"></div>
-      </div>
-      <p class="text-sm font-semibold" style="color: var(--primary)">
-        Verificando tu link...
-      </p>
+<AuthShell
+  pageTitle="Nueva contraseña | Búsqueda Laboral"
+  backHref="/login"
+  backLabel="Volver"
+>
+  <div id="estado-cargando" class="py-4 text-center">
+    <div
+      class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft border-2 border-accent-border"
+    >
+      <div class="h-7 w-7 animate-spin rounded-full border-2 border-accent border-t-transparent"></div>
+    </div>
+    <p class="text-sm font-semibold" style="color: var(--primary)">Verificando tu link...</p>
+  </div>
+
+  <div id="estado-error" class="hidden py-2 text-center">
+    <div
+      class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full"
+      style="background: rgba(220,38,38,0.12); border: 2px solid rgba(220,38,38,0.3)"
+    >
+      <svg class="h-8 w-8 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"></path>
+      </svg>
+    </div>
+    <h1 class="mb-2 text-xl font-bold" style="color: var(--primary)">Link inválido o expirado</h1>
+    <p class="mb-6 text-sm" style="color: var(--tertiary)">
+      El link de recuperación ya no es válido. Podés solicitar uno nuevo.
+    </p>
+    <a
+      href="/recuperar"
+      class="inline-flex rounded-xl bg-accent px-6 py-3 text-sm font-bold text-accent-contrast transition-colors hover:bg-accent-hover"
+    >
+      Solicitar nuevo link
+    </a>
+  </div>
+
+  <div id="estado-formulario" class="hidden">
+    <p class="text-xs font-bold uppercase tracking-[0.16em]" style="color:var(--accent-text)">Seguridad</p>
+    <h1 class="mt-2 text-2xl font-bold" style="color: var(--primary)">Nueva contraseña</h1>
+    <p class="mt-2 text-sm" style="color: var(--tertiary)">Elegí una contraseña nueva para tu cuenta.</p>
+
+    <div
+      id="alerta-error"
+      class="mt-5 hidden items-start gap-2.5 rounded-2xl p-4 text-xs"
+      style="background: var(--alert-error-bg); border: 1px solid var(--alert-error-border); color: var(--alert-error-text)"
+    >
+      <span class="font-bold">⚠️</span>
+      <span id="alerta-error-texto">Error.</span>
     </div>
 
-    <div id="estado-error" class="text-center hidden">
-      <div class="mb-6">
-        <LogoBrand />
-      </div>
-      <div
-        class="w-16 h-16 mx-auto mb-6 rounded-full flex items-center justify-center"
-        style="background: rgba(220,38,38,0.12); border: 2px solid rgba(220,38,38,0.3)"
-      >
-        <svg
-          class="w-8 h-8 text-red-400"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
-          ></path>
-        </svg>
-      </div>
-      <h1 class="text-xl font-bold mb-2" style="color: var(--primary)">
-        Link inválido o expirado
-      </h1>
-      <p class="text-sm mb-6" style="color: var(--tertiary)">
-        El link de recuperación ya no es válido. Podés solicitar uno nuevo.
-      </p>
-      <a
-        href="/recuperar"
-        class="bg-accent hover:bg-accent-hover text-accent-contrast font-bold px-6 py-3 rounded-2xl text-sm transition-colors active:scale-[0.99]"
-      >
-        Solicitar nuevo link
-      </a>
-    </div>
-
-    <div id="estado-formulario" class="w-full max-w-md hidden">
-      <div class="mb-6 text-center">
-        <LogoBrand />
-      </div>
-      <div
-        class="p-6 rounded-3xl border"
-        style="background: var(--elevated-60); border-color: var(--border-strongest)"
-      >
-        <h1 class="text-lg font-bold mb-1" style="color: var(--primary)">
+    <form id="form-password" class="mt-5 space-y-4">
+      <div>
+        <label for="password" class="mb-1.5 block text-sm font-medium" style="color: var(--primary)">
           Nueva contraseña
-        </h1>
-        <p class="text-xs mb-5" style="color: var(--tertiary)">
-          Elegí una contraseña nueva para tu cuenta.
-        </p>
-
-        <div
-          id="alerta-error"
-          class="hidden text-xs p-4 rounded-2xl mb-4 flex items-start gap-2.5"
-          style="background: var(--alert-error-bg); border: 1px solid var(--alert-error-border); color: var(--alert-error-text)"
-        >
-          <span class="font-bold">⚠️</span>
-          <span id="alerta-error-texto">Error.</span>
-        </div>
-
-        <form id="form-password" class="space-y-4">
-          <div class="relative">
-            <label
-              for="password"
-              class="block text-xs font-semibold uppercase tracking-wider mb-2"
-              style="color: var(--tertiary)"
-            >
-              Nueva Contraseña
-            </label>
-            <input
-              id="password"
-              type="password"
-              required
-              minlength="8"
-              placeholder="Mín. 8 caracteres con letras y números"
-              class="w-full px-4 py-3 pr-12 rounded-2xl text-sm focus:outline-none focus:border-accent transition-colors"
-              style="background: var(--elevated); color: var(--primary); border: 1px solid var(--border-strong)"
-            />
-            <button
-              type="button"
-              id="toggle-password"
-              class="absolute right-3 top-[38px] -translate-y-1/2 cursor-pointer"
-              style="color: var(--quaternary)"
-              aria-label="Mostrar contraseña"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
-              </svg>
-            </button>
-          </div>
-
-          <div class="relative">
-            <label
-              for="password-confirmar"
-              class="block text-xs font-semibold uppercase tracking-wider mb-2"
-              style="color: var(--tertiary)"
-            >
-              Confirmar Contraseña
-            </label>
-            <input
-              id="password-confirmar"
-              type="password"
-              required
-              minlength="8"
-              placeholder="Repetí la contraseña"
-              class="w-full px-4 py-3 pr-12 rounded-2xl text-sm focus:outline-none focus:border-accent transition-colors"
-              style="background: var(--elevated); color: var(--primary); border: 1px solid var(--border-strong)"
-            />
-            <button
-              type="button"
-              id="toggle-password-confirmar"
-              class="absolute right-3 top-[38px] -translate-y-1/2 cursor-pointer"
-              style="color: var(--quaternary)"
-              aria-label="Mostrar contraseña"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
-              </svg>
-            </button>
-          </div>
-
+        </label>
+        <div class="relative">
+          <input
+            id="password"
+            type="password"
+            required
+            minlength="8"
+            autocomplete="new-password"
+            aria-describedby="password-error password-reqs"
+            placeholder="Mín. 8 caracteres con letras y números"
+            class="w-full rounded-xl border px-4 py-3 pr-12 text-sm focus:outline-none focus:ring-2"
+            style="background: var(--surface); color: var(--primary); border-color: var(--border-strong); --tw-ring-color:var(--accent)"
+          />
           <button
-            type="submit"
-            id="btn-cambiar"
-            class="w-full bg-accent hover:bg-accent-hover text-accent-contrast py-3.5 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 transition-colors active:scale-[0.99] cursor-pointer"
+            type="button"
+            id="toggle-password"
+            class="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
+            style="color: var(--quaternary)"
+            aria-label="Mostrar contraseña"
           >
-            Cambiar contraseña
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
           </button>
-        </form>
+        </div>
+        <p id="password-error" class="mt-1.5 hidden text-xs" style="color:var(--alert-error-text)"></p>
+        <div id="password-reqs" class="mt-2 space-y-1 text-xs" style="color:var(--tertiary)">
+          <p id="req-length">• Al menos 8 caracteres</p>
+          <p id="req-letter">• Al menos una letra</p>
+          <p id="req-number">• Al menos un número</p>
+        </div>
       </div>
-    </div>
 
-    <div id="estado-exito" class="text-center hidden">
-      <div class="mb-6">
-        <LogoBrand />
+      <div>
+        <label for="password-confirmar" class="mb-1.5 block text-sm font-medium" style="color: var(--primary)">
+          Confirmar contraseña
+        </label>
+        <div class="relative">
+          <input
+            id="password-confirmar"
+            type="password"
+            required
+            minlength="8"
+            autocomplete="new-password"
+            aria-describedby="password-confirmar-error"
+            placeholder="Repetí la contraseña"
+            class="w-full rounded-xl border px-4 py-3 pr-12 text-sm focus:outline-none focus:ring-2"
+            style="background: var(--surface); color: var(--primary); border-color: var(--border-strong); --tw-ring-color:var(--accent)"
+          />
+          <button
+            type="button"
+            id="toggle-password-confirmar"
+            class="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
+            style="color: var(--quaternary)"
+            aria-label="Mostrar contraseña"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+        <p id="password-confirmar-error" class="mt-1.5 hidden text-xs" style="color:var(--alert-error-text)"></p>
       </div>
-      <div
-        class="w-16 h-16 mx-auto mb-6 rounded-full flex items-center justify-center"
-        style="background: rgba(16,185,129,0.15); border: 2px solid rgba(16,185,129,0.4)"
+
+      <button
+        type="submit"
+        id="btn-cambiar"
+        class="w-full rounded-xl bg-accent px-4 py-3 text-sm font-bold text-accent-contrast transition-opacity disabled:opacity-60"
       >
-        <svg
-          class="w-8 h-8 text-emerald-400"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          stroke-width="2.5"
-        >
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"></path>
-        </svg>
-      </div>
-      <h1 class="text-xl font-bold mb-2" style="color: var(--primary)">
-        ¡Contraseña actualizada!
-      </h1>
-      <p class="text-sm mb-1" style="color: var(--secondary)">
-        Tu contraseña se cambió correctamente.
-      </p>
-      <p class="text-xs" style="color: var(--tertiary)">
-        <a
-          href="/mi-cv"
-          class="text-accent-text underline hover:text-accent-hover transition-colors"
-        >
-          Ir al panel de control
-        </a>
-      </p>
+        Cambiar contraseña
+      </button>
+    </form>
+  </div>
+
+  <div id="estado-exito" class="hidden py-2 text-center">
+    <div
+      class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full"
+      style="background: rgba(16,185,129,0.15); border: 2px solid rgba(16,185,129,0.4)"
+    >
+      <svg class="h-8 w-8 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"></path>
+      </svg>
     </div>
-  </main>
-</Layout>
+    <h1 class="mb-2 text-xl font-bold" style="color: var(--primary)">¡Contraseña actualizada!</h1>
+    <p class="mb-1 text-sm" style="color: var(--secondary)">Tu contraseña se cambió correctamente.</p>
+    <p class="text-xs" style="color: var(--tertiary)">
+      <a id="link-exito-destino" href="/mi-cv" class="underline text-accent-text hover:text-accent-hover transition-colors">
+        Ir al panel de control
+      </a>
+    </p>
+  </div>
+</AuthShell>
 
 <script>
   import { supabase } from '../../utils/supabase'
+  import { sanitizarRedirectInterno, validarContrasena } from '../../services/auth.service'
+  import { traducirError, traducirErrorDescripcion } from '../../services/error.service'
 
   const elCargando = document.getElementById('estado-cargando') as HTMLDivElement
   const elError = document.getElementById('estado-error') as HTMLDivElement
@@ -223,6 +165,39 @@ import LogoBrand from '../../components/LogoBrand.astro'
   const passwordInput = document.getElementById('password') as HTMLInputElement
   const passwordConfirmar = document.getElementById('password-confirmar') as HTMLInputElement
   const btnCambiar = document.getElementById('btn-cambiar') as HTMLButtonElement
+  const reqLength = document.getElementById('req-length')
+  const reqLetter = document.getElementById('req-letter')
+  const reqNumber = document.getElementById('req-number')
+  const passwordError = document.getElementById('password-error')
+  const passwordConfirmarError = document.getElementById('password-confirmar-error')
+
+  function setFieldError(input: HTMLInputElement, el: HTMLElement | null, msg: string | null) {
+    if (!el) return
+    el.textContent = msg ?? ''
+    el.classList.toggle('hidden', !msg)
+    input.toggleAttribute('aria-invalid', !!msg)
+  }
+
+  function pintarRequisitosPassword() {
+    const value = passwordInput.value
+    const checks = [
+      [reqLength, value.length >= 8],
+      [reqLetter, /[a-z]/i.test(value)],
+      [reqNumber, /\d/.test(value)],
+    ] as const
+    for (const [el, ok] of checks) {
+      if (!el) continue
+      el.style.color = ok ? 'var(--alert-success-text)' : 'var(--tertiary)'
+    }
+  }
+
+  passwordInput.addEventListener('input', () => {
+    pintarRequisitosPassword()
+    if (passwordError && !passwordError.classList.contains('hidden')) {
+      setFieldError(passwordInput, passwordError, validarContrasena(passwordInput.value))
+    }
+  })
+  pintarRequisitosPassword()
 
   function mostrarEstado(estado: 'cargando' | 'error' | 'formulario' | 'exito') {
     elCargando.classList.toggle('hidden', estado !== 'cargando')
@@ -234,24 +209,45 @@ import LogoBrand from '../../components/LogoBrand.astro'
   function mostrarError(msj: string) {
     alertaErrorTexto.textContent = msj
     alertaError.classList.remove('hidden')
+    alertaError.classList.add('flex')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  // Detectar token de recovery en la URL
+  const params = new URLSearchParams(window.location.search)
   const hashParams = new URLSearchParams(window.location.hash.slice(1))
-  const type = hashParams.get('type')
+  const next = sanitizarRedirectInterno(params.get('next') ?? hashParams.get('next'))
+  const linkExitoDestino = document.getElementById('link-exito-destino') as HTMLAnchorElement | null
+  if (linkExitoDestino) linkExitoDestino.href = next
+  const type = hashParams.get('type') ?? params.get('type')
   const accessToken = hashParams.get('access_token')
   const refreshToken = hashParams.get('refresh_token')
+  const code = params.get('code')
 
   async function procesarRecuperacion() {
-    // Verificar si hay un error en la URL
-    const errorCode = hashParams.get('error_code') || hashParams.get('error')
+    const errorCode =
+      params.get('error_code') ||
+      params.get('error') ||
+      hashParams.get('error_code') ||
+      hashParams.get('error')
+    const errorDescription =
+      params.get('error_description') || hashParams.get('error_description') || ''
     if (errorCode) {
+      const texto = document.querySelector('#estado-error p')
+      if (texto) texto.textContent = traducirErrorDescripcion(errorDescription || errorCode)
       mostrarEstado('error')
       return
     }
 
-    // Si tenemos tokens, establecer sesión
+    if (code) {
+      const { error } = await supabase.auth.exchangeCodeForSession(code)
+      if (error) {
+        const texto = document.querySelector('#estado-error p')
+        if (texto) texto.textContent = traducirError(error)
+        mostrarEstado('error')
+        return
+      }
+    }
+
     if (type === 'recovery' && accessToken && refreshToken) {
       const { error } = await supabase.auth.setSession({
         access_token: accessToken,
@@ -259,57 +255,62 @@ import LogoBrand from '../../components/LogoBrand.astro'
       })
 
       if (error) {
+        const texto = document.querySelector('#estado-error p')
+        if (texto) texto.textContent = traducirError(error)
         mostrarEstado('error')
         return
       }
 
-      // Token válido, mostrar formulario
       mostrarEstado('formulario')
       window.history.replaceState({}, document.title, window.location.pathname)
       return
     }
 
-    // Fallback: verificar sesión actual
     const {
       data: { session },
     } = await supabase.auth.getSession()
     if (session) {
-      // Ya está autenticado, puede cambiar la contraseña
       mostrarEstado('formulario')
+      window.history.replaceState({}, document.title, window.location.pathname)
       return
     }
 
-    // No hay token válido
     mostrarEstado('error')
   }
+
+  passwordConfirmar.addEventListener('input', () => {
+    if (passwordConfirmarError && !passwordConfirmarError.classList.contains('hidden')) {
+      setFieldError(
+        passwordConfirmar,
+        passwordConfirmarError,
+        passwordConfirmar.value !== passwordInput.value ? 'Las contraseñas no coinciden.' : null,
+      )
+    }
+  })
 
   form?.addEventListener('submit', async (e) => {
     e.preventDefault()
 
     const password = passwordInput.value
     const confirmar = passwordConfirmar.value
+    const contrasenaInvalida = validarContrasena(password)
+    setFieldError(passwordInput, passwordError, null)
+    setFieldError(passwordConfirmar, passwordConfirmarError, null)
 
-    if (password.length < 8) {
-      mostrarError('La contraseña debe tener al menos 8 caracteres.')
-      passwordInput.focus()
-      return
-    }
-
-    const tieneLetra = /[a-zA-Z]/.test(password)
-    const tieneNumero = /\d/.test(password)
-    if (!tieneLetra || !tieneNumero) {
-      mostrarError('La contraseña debe incluir letras y números.')
+    if (contrasenaInvalida) {
+      setFieldError(passwordInput, passwordError, contrasenaInvalida)
       passwordInput.focus()
       return
     }
 
     if (password !== confirmar) {
-      mostrarError('Las contraseñas no coinciden.')
+      setFieldError(passwordConfirmar, passwordConfirmarError, 'Las contraseñas no coinciden.')
       passwordConfirmar.focus()
       return
     }
 
     alertaError.classList.add('hidden')
+    alertaError.classList.remove('flex')
     btnCambiar.disabled = true
     btnCambiar.textContent = 'Guardando...'
 
@@ -317,11 +318,11 @@ import LogoBrand from '../../components/LogoBrand.astro'
       const { error } = await supabase.auth.updateUser({ password })
 
       if (error) {
-        mostrarError(error.message || 'Error al actualizar la contraseña.')
+        mostrarError(traducirError(error) || 'Error al actualizar la contraseña.')
       } else {
         mostrarEstado('exito')
         setTimeout(() => {
-          window.location.href = '/mi-cv'
+          window.location.href = next
         }, 2000)
       }
     } catch {

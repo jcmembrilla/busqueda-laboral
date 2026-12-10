@@ -289,10 +289,19 @@ import CiudadAutocomplete from '../components/CiudadAutocomplete.astro'
             class="hidden space-y-4 p-4 rounded-2xl"
             style="background: var(--surface)"
           >
-            <p id="form-cv-titulo" class="text-xs font-bold" style="color: var(--secondary)">
-              Nuevo CV:
-            </p>
+            <div class="flex items-center justify-between gap-3">
+              <p id="form-cv-titulo" class="text-xs font-bold" style="color: var(--secondary)">
+                Nuevo CV:
+              </p>
+              <p id="cv-completitud-texto" class="text-xs font-semibold" style="color:var(--accent-text)">0% completo</p>
+            </div>
+            <div class="h-2 w-full rounded-full overflow-hidden" style="background:var(--border)">
+              <div id="cv-completitud-barra" class="h-full rounded-full transition-all" style="width:0%;background:var(--accent)"></div>
+            </div>
 
+            <div class="pt-2">
+              <p class="text-[11px] font-bold uppercase tracking-wider" style="color:var(--accent-text)">Datos básicos</p>
+            </div>
             <div>
               <label
                 for="cv-nombre"
@@ -305,10 +314,12 @@ import CiudadAutocomplete from '../components/CiudadAutocomplete.astro'
                 id="cv-nombre"
                 type="text"
                 maxlength="80"
+                aria-describedby="cv-nombre-error"
                 placeholder="Ej: Juan López"
                 class="w-full px-4 py-3 rounded-2xl text-sm focus:outline-none focus:border-accent transition-colors"
                 style="background: var(--surface); color: var(--primary); border: 1px solid var(--border-strong)"
               />
+              <p id="cv-nombre-error" class="mt-1.5 hidden text-xs" style="color:var(--alert-error-text)"></p>
             </div>
 
             <div>
@@ -324,32 +335,37 @@ import CiudadAutocomplete from '../components/CiudadAutocomplete.astro'
                 hiddenName="cv-ciudad"
                 placeholder="Busca tu localidad..."
               />
+              <p id="cv-ciudad-error" class="mt-1.5 hidden text-xs" style="color:var(--alert-error-text)"></p>
             </div>
 
-            <div>
-              <label
-                for="cv-rubro"
-                class="block text-xs font-bold mb-1.5"
-                style="color: var(--secondary)"
-              >
-                Conocimientos (opcional — recomendable)
-              </label>
-              <select
-                id="cv-rubro"
-                class="w-full px-4 py-3 rounded-2xl text-sm focus:outline-none appearance-none"
-                style="background: var(--surface); color: var(--primary); border: 1px solid var(--border-strong)"
-              >
-                <option value="">Elegí tus conocimientos (opcional — recomendable)</option>
-                {CATEGORIAS.map((cat) => (
-                  <option value={cat.value}>{cat.label}</option>
-                ))}
-              </select>
+                        <div>
+              <p class="block text-xs font-bold mb-1.5" style="color: var(--secondary)">
+                Rubros / oficios (opcional — recomendable)
+              </p>
+              <details id="cv-rubros-details" class="rounded-2xl" style="background: var(--surface); border: 1px solid var(--border-strong)">
+                <summary class="px-4 py-3 min-h-[48px] text-sm cursor-pointer list-none flex items-center justify-between gap-3 select-none" style="color: var(--primary)">
+                  <span id="cv-rubros-resumen">Elegí uno o más rubros</span>
+                  <svg class="w-4 h-4 shrink-0 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                  </svg>
+                </summary>
+                <div class="px-4 pb-3 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto" id="cv-rubros-lista">
+                  {CATEGORIAS.map((cat) => (
+                    <label class="flex items-center gap-2.5 min-h-[40px] px-2 rounded-xl cursor-pointer text-sm" style="color: var(--secondary)">
+                      <input type="checkbox" name="cv-rubro" value={cat.value} class="w-4 h-4 rounded accent-indigo-500 cursor-pointer shrink-0" />
+                      <span>{cat.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </details>
               <p class="text-[10px] mt-1" style="color: var(--tertiary)">
-                No se muestra en tu CV. Lo usamos solo para conectarte con comercios (filtro de la
-                cartelera y match futuro).
+                No se muestra en tu CV. Lo usamos solo para conectarte con comercios (filtro de la cartelera). Podés elegir más de uno.
               </p>
             </div>
 
+            <div class="pt-2">
+              <p class="text-[11px] font-bold uppercase tracking-wider" style="color:var(--accent-text)">Perfil profesional</p>
+            </div>
             <div>
               <label
                 for="cv-sobre-mi"
@@ -430,6 +446,9 @@ import CiudadAutocomplete from '../components/CiudadAutocomplete.astro'
               />
             </div>
 
+            <div class="pt-2">
+              <p class="text-[11px] font-bold uppercase tracking-wider" style="color:var(--accent-text)">Contacto</p>
+            </div>
             <div>
               <label
                 for="cv-whatsapp"
@@ -443,10 +462,12 @@ import CiudadAutocomplete from '../components/CiudadAutocomplete.astro'
                 type="tel"
                 inputmode="numeric"
                 maxlength="20"
+                aria-describedby="cv-whatsapp-error"
                 placeholder="Ej: 5491155555555"
                 class="w-full px-4 py-3 rounded-2xl text-sm focus:outline-none focus:border-accent transition-colors"
                 style="background: var(--surface); color: var(--primary); border: 1px solid var(--border-strong)"
               />
+              <p id="cv-whatsapp-error" class="mt-1.5 hidden text-xs" style="color:var(--alert-error-text)"></p>
             </div>
 
             <div>
@@ -485,6 +506,9 @@ import CiudadAutocomplete from '../components/CiudadAutocomplete.astro'
               />
             </div>
 
+            <div class="pt-2">
+              <p class="text-[11px] font-bold uppercase tracking-wider" style="color:var(--accent-text)">Formación y extras</p>
+            </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label
@@ -548,6 +572,9 @@ import CiudadAutocomplete from '../components/CiudadAutocomplete.astro'
               />
             </div>
 
+            <div class="pt-2">
+              <p class="text-[11px] font-bold uppercase tracking-wider" style="color:var(--accent-text)">Foto y plantilla</p>
+            </div>
             <div>
               <p class="text-xs font-bold mb-1.5" style="color: var(--secondary)">
                 Foto (opcional)

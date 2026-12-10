@@ -66,7 +66,7 @@ export interface Curriculum {
   userId: string
   nombre: string
   ciudad: string
-  rubro?: CategoriaRubro
+  rubros?: CategoriaRubro[]
   sobreMi?: string
   habilidades?: string
   experiencia?: string

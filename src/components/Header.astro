@@ -1,6 +1,7 @@
 ---
 interface Props {
   showLocalidad?: boolean
+  showBrand?: boolean
   backHref?: string
   backLabel?: string
   backDesktopOnly?: boolean
@@ -12,6 +13,7 @@ import BackButton from './BackButton.astro'
 
 const {
   showLocalidad = true,
+  showBrand = true,
   backHref,
   backLabel,
   backDesktopOnly = false,
@@ -21,24 +23,23 @@ const {
 
 <header
   id={headerId}
-  class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pb-4 mb-4 w-full"
+  class={`flex flex-wrap items-center gap-x-3 gap-y-2 pb-2 mb-2 w-full ${showBrand ? 'justify-between' : 'justify-end'}`}
 >
-  <a href="/" class="flex items-center gap-2 group shrink-0 order-1">
-    <div class="w-12 h-12 rounded-full flex items-center justify-center shrink-0">
-      <img src="/logo.webp" alt="Búsqueda Laboral" class="logo-img w-9 h-9" decoding="async" />
-    </div>
-    <div class="flex items-center">
-      <h1
-        class="text-2xl font-bold tracking-wide"
-        style="color: var(--primary)"
-        class:list={{
-          'group-hover:text-accent-hover transition-colors': true,
-        }}
-      >
-        Búsqueda Laboral
-      </h1>
-    </div>
-  </a>
+    {showBrand && (
+    <a href="/" class="flex items-center gap-2 group shrink-0 order-1">
+      <div class="w-12 h-12 rounded-full flex items-center justify-center shrink-0">
+        <img src="/logo.webp" alt="Búsqueda Laboral" class="logo-img w-9 h-9" decoding="async" />
+      </div>
+      <div class="flex items-center">
+        <h1
+          class="text-2xl font-bold tracking-wide group-hover:text-accent-hover transition-colors"
+          style="color: var(--primary)"
+        >
+          Búsqueda Laboral
+        </h1>
+      </div>
+    </a>
+  )}
 
   <div class="order-2 sm:order-3 flex items-center gap-2">
     <button
@@ -66,7 +67,7 @@ const {
     <ThemeToggle />
   </div>
 
-  <div class="flex items-center gap-3 order-3 sm:order-2 w-full sm:w-auto justify-end sm:justify-start">
+  <div class={`items-center gap-3 order-3 sm:order-2 w-full sm:w-auto justify-end sm:justify-start ${(!backHref && !showLocalidad) ? 'hidden' : 'flex'}`}>
     {backHref && (
       <span class={backDesktopOnly ? 'hidden sm:inline-flex' : ''}>
         <BackButton href={backHref} label={backLabel ?? 'Volver'} />
@@ -170,12 +171,21 @@ const {
     <a
       id="btn-auth-cabecera"
       href="/login"
-      class="text-xs font-bold px-4 py-3 sm:py-2.5 min-h-[48px] sm:min-h-0 rounded-xl transition-all hidden sm:flex items-center gap-1.5 shrink-0"
+      class="text-xs font-bold px-4 py-3 sm:py-2.5 min-h-[48px] sm:min-h-0 rounded-xl transition-all flex items-center gap-1.5 shrink-0"
       style="background: var(--elevated); color: var(--secondary); border: 1px solid var(--border-strong)"
     >
-      <i data-lucide="log-out" class="inline-block w-3.5 h-3.5 align-text-bottom shrink-0"></i>{' '}
-      Ingresar
+      <span id="btn-auth-cabecera-label">Ingresar</span>
     </a>
+    <button
+      id="btn-logout-cabecera"
+      type="button"
+      class="hidden text-xs font-bold px-3 py-3 sm:py-2.5 min-h-[48px] sm:min-h-0 rounded-xl transition-all items-center gap-1.5 shrink-0 cursor-pointer touch-manipulation"
+      style="background: var(--elevated); color: var(--secondary); border: 1px solid var(--border-strong)"
+      aria-label="Cerrar sesión"
+      title="Cerrar sesión"
+    >
+      Salir
+    </button>
   </div>
 </header>
 
@@ -183,6 +193,7 @@ const {
   import { obtenerUltimaCiudad } from '../utils/storage'
   import { puedeInstalar, pedirInstalacion } from '../utils/install'
   import { detectarLocalidadDesdeApi } from '../utils/geolocation'
+  import { cerrarSesion, obtenerSesionActiva, tieneSesionActivaHint } from '../services/auth.service'
 
   const ICONO_COMPARTIR =
     '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><path stroke-linecap="round" stroke-linejoin="round" d="M16 6l-4-4-4 4"></path><path stroke-linecap="round" stroke-linejoin="round" d="M12 2v13"></path></svg>'
@@ -245,6 +256,35 @@ const {
 
   const btnDetect = document.getElementById('btn-detect-ubicacion') as HTMLButtonElement | null
   const ciudadLabel = document.getElementById('ciudad-label') as HTMLSpanElement | null
+  const btnAuth = document.getElementById('btn-auth-cabecera') as HTMLAnchorElement | null
+  const btnAuthLabel = document.getElementById('btn-auth-cabecera-label') as HTMLSpanElement | null
+  const btnLogout = document.getElementById('btn-logout-cabecera') as HTMLButtonElement | null
+
+  function pintarAuthCabecera(autenticado: boolean) {
+    if (!btnAuth || !btnAuthLabel) return
+    btnAuth.href = autenticado ? '/mi-cv' : '/login'
+    btnAuthLabel.textContent = autenticado ? 'Mi CV' : 'Ingresar'
+    btnLogout?.classList.toggle('hidden', !autenticado)
+    btnLogout?.classList.toggle('flex', autenticado)
+  }
+
+  async function sincronizarAuthCabecera() {
+    if (!btnAuth || !btnAuthLabel) return
+    pintarAuthCabecera(tieneSesionActivaHint())
+    const sesion = await obtenerSesionActiva().catch(() => null)
+    pintarAuthCabecera(!!sesion)
+  }
+
+  btnLogout?.addEventListener('click', async () => {
+    btnLogout.disabled = true
+    try {
+      await cerrarSesion()
+    } finally {
+      window.location.assign('/')
+    }
+  })
+
+  void sincronizarAuthCabecera()
 
   if (btnDetect) {
     const restaurarDetect = () => {

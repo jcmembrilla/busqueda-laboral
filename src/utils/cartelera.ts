@@ -45,7 +45,7 @@ function bloqueModernoFeed(label: string, valor: string): string {
 // distintos según por dónde entrara.
 export const CV_EJEMPLO: {
   nombre: string
-  rubro: Curriculum['rubro']
+  rubros: Curriculum['rubros']
   ciudad: string
   sobreMi: string
   habilidades: string
@@ -54,7 +54,7 @@ export const CV_EJEMPLO: {
   email: string
 } = {
   nombre: 'Juan López',
-  rubro: 'gastronomia',
+  rubros: ['gastronomia'],
   ciudad: 'Córdoba Capital',
   sobreMi:
     'Soy una persona proactiva, con buena predisposición y ganas de aprender. Busco crecer en gastronomía.',

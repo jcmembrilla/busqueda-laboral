@@ -14,109 +14,96 @@ import { CATEGORIAS } from '../utils/constants'
 >
   <main class="max-w-4xl mx-auto px-4 sm:px-6 pt-8 pb-10 flex flex-col min-h-dvh justify-between">
     <div class="w-full">
-      <Header showLocalidad={false} />
+      <Header showLocalidad={false} showBrand={false} />
 
-      <p
-        class="text-2xl font-bold tracking-wide mb-5 text-center max-w-lg mx-auto"
-        style="color: var(--primary)"
-      >
-        Búsqueda Laboral
-      </p>
+      <section class="hero-home relative mx-auto mb-8 flex w-full max-w-lg flex-col items-center justify-center overflow-hidden px-2 pt-2 pb-4 text-center sm:mb-10 sm:pt-6">
+        <div class="hero-blob hero-blob-a" aria-hidden="true"></div>
+        <div class="hero-blob hero-blob-b" aria-hidden="true"></div>
 
-      <div
-        class="max-w-lg mx-auto mb-6 p-5 rounded-3xl"
-        style="background: linear-gradient(135deg, var(--accent-hover), var(--accent))"
-      >
-        <p class="text-lg font-bold mb-1 text-center" style="color: #ffffff">
-          💼 ¿Buscás trabajo?
-        </p>
-        <p
-          class="text-sm font-medium leading-relaxed mb-4"
-          style="color: rgba(255, 255, 255, 0.92)"
-        >
-          Creá tu CV, fácil y rápido, para tenerlo siempre a tu alcance: imprimilo, editalo o
-          compartilo.
-        </p>
-        <div class="flex justify-center">
+        <div class="hero-fade relative z-10 flex flex-col items-center" style="animation-delay: 40ms">
+          <div class="hero-logo-wrap relative mb-5">
+            <div class="hero-logo-glow" aria-hidden="true"></div>
+            <img
+              src="/logo.webp"
+              alt="B?squeda Laboral"
+              class="hero-logo relative z-10 h-24 w-24 rounded-3xl object-contain sm:h-28 sm:w-28"
+              width="112"
+              height="112"
+              decoding="async"
+              fetchpriority="high"
+            />
+          </div>
+
+          <p class="mb-2 text-[11px] font-bold tracking-[0.28em] uppercase" style="color: var(--accent-text)">
+            B?squeda Laboral
+          </p>
+          <h1 class="max-w-[320px] text-[2rem] leading-[1.1] font-extrabold tracking-tight text-balance sm:max-w-[420px] sm:text-5xl" style="color: var(--primary)">
+            Tu CV, <span style="color: var(--accent-text)">siempre online.</span>
+          </h1>
+          <p class="mt-4 max-w-[300px] text-sm leading-relaxed sm:max-w-[360px] sm:text-base" style="color: var(--secondary)">
+            Crealo en minutos. Compartilo o imprimilo cuando quieras.
+          </p>
+        </div>
+
+        <div class="hero-fade relative z-10 mt-8 flex w-full max-w-[320px] flex-col gap-3" style="animation-delay: 140ms">
           <a
             id="cta-publicar-cv"
             href="/login?registro=cv"
-            class="inline-flex items-center justify-center px-5 py-3 min-h-[48px] rounded-2xl text-sm font-bold transition-all active:scale-[0.98] cursor-pointer touch-manipulation"
-            style="background: #ffffff; color: #4f46e5"
-          >
-            Ingresá para publicar tu CV
-          </a>
-        </div>
-      </div>
-
-      <div
-        class="max-w-lg mx-auto mb-6 rounded-3xl overflow-hidden transition-all"
-        style="background: var(--elevated-60); border: 1px solid var(--border-strong)"
-      >
-        <button
-          id="btn-toggle-porque"
-          type="button"
-          class="w-full flex items-center justify-between px-5 py-4 min-h-[52px] text-left cursor-pointer transition-colors"
-          style="color: var(--primary)"
-        >
-          <span class="text-sm font-bold">¿Por qué crear un CV en Búsqueda Laboral?</span>
-          <svg
-            id="chevron-porque"
-            class="w-4 h-4 shrink-0 transition-transform duration-300"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            stroke-width="2"
-          >
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
-          </svg>
-        </button>
-        <div id="panel-porque" class="hidden px-5 pb-5">
-          <ul class="space-y-3 text-xs leading-relaxed" style="color: var(--secondary)">
-            <li class="flex items-start gap-2.5">
-              <span class="shrink-0 mt-0.5 text-base">🌐</span>
-              <div>
-                <span class="font-bold block mb-0.5" style="color: var(--primary)">
-                  Siempre disponible en la web
-                </span>
-                Tu CV queda publicado online las 24 horas. Compartilo con un click por WhatsApp,
-                email o redes sociales.
-              </div>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="shrink-0 mt-0.5 text-base">📄</span>
-              <div>
-                <span class="font-bold block mb-0.5" style="color: var(--primary)">
-                  Descargalo en PDF
-                </span>
-                Generá una versión en formato PDF para enviarla directamente a los comercios.
-              </div>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="shrink-0 mt-0.5 text-base">🏪</span>
-              <div>
-                <span class="font-bold block mb-0.5" style="color: var(--primary)">
-                  Los comercios te encuentran
-                </span>
-                Si un comerciante busca alguien de tu zona, puede ver tu CV y contactarte.
-              </div>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="shrink-0 mt-0.5 text-base">👥</span>
-              <div>
-                <span class="font-bold block mb-0.5" style="color: var(--primary)">
-                  Visible para toda la comunidad
-                </span>
-                Todos los usuarios de la app pueden ver tu perfil y conocerte.
-              </div>
-            </li>
-          </ul>
-          <a
-            href="/login?registro=cv"
-            class="block w-full text-center mt-4 py-3 min-h-[48px] rounded-2xl text-sm font-bold transition-all active:scale-[0.98] cursor-pointer touch-manipulation bg-accent text-accent-contrast hover:bg-accent-hover"
+            class="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-bold transition-all active:scale-[0.98] touch-manipulation"
+            style="background: var(--accent); color: var(--accent-contrast); box-shadow: 0 8px 24px rgba(124,58,237,0.22)"
           >
             Crear mi CV gratis
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0-5 5m5-5H6" />
+            </svg>
           </a>
+          <a
+            href="#cartelera"
+            class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition-colors"
+            style="color: var(--secondary)"
+          >
+            Ver CVs de mi zona
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </a>
+        </div>
+
+        <div class="hero-fade relative z-10 mt-10 grid w-full max-w-lg grid-cols-3 gap-2 sm:gap-3" style="animation-delay: 240ms">
+          <div class="rounded-2xl px-3 py-4 text-center" style="background: var(--elevated-60); border: 1px solid var(--border)">
+            <div class="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-xl" style="background: var(--accent-soft); color: var(--accent-text)">
+              <svg class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <circle cx="12" cy="12" r="8"/><path stroke-linecap="round" d="M3 12h18M12 4a12 12 0 0 1 0 16M12 4a12 12 0 0 0 0 16"/>
+              </svg>
+            </div>
+            <p class="text-[11px] font-bold leading-tight sm:text-xs" style="color: var(--primary)">Siempre online</p>
+            <p class="mt-1 text-[10px] leading-snug sm:text-[11px]" style="color: var(--tertiary)">Tu CV listo para compartir</p>
+          </div>
+          <div class="rounded-2xl px-3 py-4 text-center" style="background: var(--elevated-60); border: 1px solid var(--border)">
+            <div class="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-xl" style="background: var(--accent-soft); color: var(--accent-text)">
+              <svg class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+              </svg>
+            </div>
+            <p class="text-[11px] font-bold leading-tight sm:text-xs" style="color: var(--primary)">F?cil de editar</p>
+            <p class="mt-1 text-[10px] leading-snug sm:text-[11px]" style="color: var(--tertiary)">Actualizalo cuando quieras</p>
+          </div>
+          <div class="rounded-2xl px-3 py-4 text-center" style="background: var(--elevated-60); border: 1px solid var(--border)">
+            <div class="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-xl" style="background: var(--accent-soft); color: var(--accent-text)">
+              <svg class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/>
+              </svg>
+            </div>
+            <p class="text-[11px] font-bold leading-tight sm:text-xs" style="color: var(--primary)">Vos decid?s</p>
+            <p class="mt-1 text-[10px] leading-snug sm:text-[11px]" style="color: var(--tertiary)">P?blico u oculto</p>
+          </div>
+        </div>
+      </section>
+
+      <div id="cartelera" class="max-w-lg mx-auto mb-4 flex items-end justify-between gap-3 scroll-mt-4">
+        <div>
+          <p class="text-[11px] font-bold tracking-[0.2em] uppercase" style="color: var(--accent-text)">Cartelera</p>
+          <h2 class="text-lg font-bold tracking-tight" style="color: var(--primary)">Personas buscando trabajo</h2>
         </div>
       </div>
 
@@ -153,7 +140,7 @@ import { CATEGORIAS } from '../utils/constants'
             class="w-full h-full pl-3 pr-6 py-3 min-h-[48px] rounded-2xl text-xs font-medium appearance-none focus:outline-none transition-all cursor-pointer text-ellipsis overflow-hidden whitespace-nowrap"
             style="background: var(--elevated); color: var(--secondary); border: 1px solid var(--border-strong)"
           >
-            <option value="todas">Todos los conocimientos</option>
+            <option value="todas">Todos los rubros</option>
             {CATEGORIAS.map((cat) => (
               <option value={cat.value}>{cat.label}</option>
             ))}
@@ -204,15 +191,6 @@ import { CATEGORIAS } from '../utils/constants'
         >
           Ver todas las localidades
         </button>
-      </div>
-
-      <div class="mb-4 flex items-center justify-between max-w-lg mx-auto">
-        <h2
-          class="text-sm font-semibold tracking-wider uppercase px-1 pointer-events-none"
-          style="color: var(--tertiary)"
-        >
-          Personas buscando trabajo
-        </h2>
       </div>
 
       <div
@@ -297,27 +275,95 @@ import { CATEGORIAS } from '../utils/constants'
   <BottomNav activePage="cartelera" />
 </Layout>
 
+<style>
+  .hero-home {
+    min-height: clamp(420px, 68svh, 640px);
+  }
+  .hero-blob {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(48px);
+    opacity: 0.42;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .hero-blob-a {
+    width: 220px;
+    height: 220px;
+    top: 4%;
+    left: -8%;
+    background: radial-gradient(circle at 30% 30%, #a5b4fc, #6366f1);
+    animation: blob-drift 16s ease-in-out infinite;
+  }
+  .hero-blob-b {
+    width: 190px;
+    height: 190px;
+    right: -6%;
+    top: 26%;
+    background: radial-gradient(circle at 70% 40%, #c4b5fd, #818cf8);
+    animation: blob-drift 20s ease-in-out infinite reverse;
+  }
+  .hero-logo-glow {
+    position: absolute;
+    inset: -18px;
+    border-radius: 36px;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.32) 0%, rgba(99, 102, 241, 0) 72%);
+    filter: blur(10px);
+    animation: logo-pulse 7s ease-in-out infinite;
+  }
+  .hero-logo {
+    box-shadow: 0 12px 32px rgba(99, 102, 241, 0.18);
+  }
+  .hero-fade {
+    opacity: 0;
+    transform: translateY(14px);
+    animation: hero-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes blob-drift {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(18px, -14px) scale(1.06); }
+    66% { transform: translate(-10px, 12px) scale(0.96); }
+  }
+  @keyframes logo-pulse {
+    0%, 100% { transform: scale(1); opacity: 0.7; }
+    50% { transform: scale(1.08); opacity: 1; }
+  }
+  @keyframes hero-fade-up {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  :global(html) {
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html) {
+      scroll-behavior: auto;
+    }
+    .hero-blob-a,
+    .hero-blob-b,
+    .hero-logo-glow {
+      animation: none;
+    }
+    .hero-fade {
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
+
 <script>
   import {
     obtenerCurriculumsActivos,
     obtenerCurriculumPropio,
   } from '../services/curriculum.service'
   import type { Curriculum } from '../utils/constants'
-  import { obtenerUltimaCiudad, guardarUltimaCiudad } from '../utils/storage'
+  import { obtenerUltimaCiudad, guardarUltimaCiudad, obtenerGeoIntentada, marcarGeoIntentada } from '../utils/storage'
   import { crearCardCurriculum, crearCardEjemplo } from '../utils/cartelera'
   import { detectarLocalidadDesdeApi } from '../utils/geolocation'
   import { obtenerSesionActiva } from '../services/auth.service'
   import { compartirLink } from '../utils/compartir'
 
   const CIUDADES_API = '/api/ciudades?q='
-
-  const btnTogglePorque = document.getElementById('btn-toggle-porque')
-  const panelPorque = document.getElementById('panel-porque')
-  const chevronPorque = document.getElementById('chevron-porque')
-  btnTogglePorque?.addEventListener('click', () => {
-    panelPorque?.classList.toggle('hidden')
-    chevronPorque?.classList.toggle('rotate-180')
-  })
 
   const contenedorCartelera = document.getElementById('contenedor-cartelera') as HTMLDivElement
   const skeletonCartelera = document.getElementById('skeleton-cartelera') as HTMLDivElement
@@ -344,6 +390,7 @@ import { CATEGORIAS } from '../utils/constants'
   let paginaActual = 1
   let totalPaginas = 1
   let cargandoMas = false
+  let cargaToken = 0
   let curriculumsAcumulados: Curriculum[] = []
   const idsRenderizados = new Set<string>()
   let miUserId: string | null = null
@@ -374,6 +421,7 @@ import { CATEGORIAS } from '../utils/constants'
 
   async function cargarPagina(pagina: number) {
     cargandoMas = true
+    const token = ++cargaToken
     if (pagina === 1) {
       mostrarSkeleton()
       actualizarCargaAutomatica()
@@ -386,6 +434,7 @@ import { CATEGORIAS } from '../utils/constants'
         pagina,
         porPagina: 12,
       })
+      if (token !== cargaToken) return
 
       if (pagina === 1) {
         curriculumsAcumulados = resultado.curriculums
@@ -499,7 +548,8 @@ import { CATEGORIAS } from '../utils/constants'
   // --- Panel de localidad ---
   function abrirPanelCiudad() {
     panelCiudad?.classList.remove('hidden')
-    buscarCiudad?.focus()
+    panelCiudad?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    buscarCiudad?.focus({ preventScroll: true })
   }
 
   function cerrarPanelCiudad() {
@@ -516,6 +566,7 @@ import { CATEGORIAS } from '../utils/constants'
   }
 
   selectorCiudad?.addEventListener('click', () => {
+    if (!panelCiudad) return
     if (panelCiudad.classList.contains('hidden')) {
       abrirPanelCiudad()
     } else {
@@ -643,7 +694,7 @@ import { CATEGORIAS } from '../utils/constants'
   }
 
   obtenerCurriculumPropio().then((cur) => {
-    if (cur && cta.textContent === 'Ingresá para publicar tu CV') {
+    if (cur && cta.textContent === 'Ingres? para publicar tu CV') {
       cta.href = '/mi-cv'
       cta.textContent = 'Ir a mi CV'
     }
@@ -662,5 +713,29 @@ import { CATEGORIAS } from '../utils/constants'
     }
   })
 
-  void cargarPagina(1)
+  async function iniciarCartelera() {
+    const debeDetectar = !ciudadActual && !obtenerGeoIntentada()
+    if (!debeDetectar) {
+      void cargarPagina(1)
+      return
+    }
+
+    // Primer ingreso sin localidad guardada: detectar una sola vez, sin bloquear la carga.
+    marcarGeoIntentada()
+    void cargarPagina(1)
+    try {
+      const detectada = await detectarLocalidadDesdeApi()
+      if (detectada && !ciudadActual) {
+        ciudadActual = detectada
+        ciudadConsulta = detectada
+        guardarUltimaCiudad(detectada)
+        ciudadLabel.textContent = detectada
+        recargarConFiltros()
+      }
+    } catch {
+      // Sin detecci?n autom?tica: queda en todas las localidades.
+    }
+  }
+
+  void iniciarCartelera()
 </script>

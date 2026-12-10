@@ -88,14 +88,66 @@ export async function iniciarPanelMiCv() {
   const btnEliminarCv = document.getElementById('btn-eliminar-cv') as HTMLButtonElement
   const formCv = document.getElementById('form-cv') as HTMLFormElement
   const formCvTitulo = document.getElementById('form-cv-titulo') as HTMLParagraphElement
+  const cvCompletitudTexto = document.getElementById('cv-completitud-texto') as HTMLParagraphElement | null
+  const cvCompletitudBarra = document.getElementById('cv-completitud-barra') as HTMLDivElement | null
+  const cvNombreError = document.getElementById('cv-nombre-error')
+  const cvCiudadError = document.getElementById('cv-ciudad-error')
+  const cvWhatsappError = document.getElementById('cv-whatsapp-error')
+
+  function setCvFieldError(input: HTMLElement | null, el: HTMLElement | null, msg: string | null) {
+    if (el) {
+      el.textContent = msg ?? ''
+      el.classList.toggle('hidden', !msg)
+    }
+    if (input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement || input instanceof HTMLSelectElement) {
+      input.toggleAttribute('aria-invalid', !!msg)
+    }
+  }
+
   const inputCvNombre = document.getElementById('cv-nombre') as HTMLInputElement
-  const inputCvRubro = document.getElementById('cv-rubro') as HTMLSelectElement
+  const cvRubrosLista = document.getElementById('cv-rubros-lista') as HTMLDivElement | null
+  const cvRubrosResumen = document.getElementById('cv-rubros-resumen') as HTMLSpanElement | null
+  const cvRubrosInputs = () => Array.from(document.querySelectorAll<HTMLInputElement>('input[name="cv-rubro"]'))
+  function obtenerRubrosSeleccionados(): string[] {
+    return cvRubrosInputs().filter((i) => i.checked).map((i) => i.value)
+  }
+  function setRubrosSeleccionados(rubros: string[]) {
+    const set = new Set(rubros)
+    for (const input of cvRubrosInputs()) input.checked = set.has(input.value)
+    pintarResumenRubros()
+  }
+  function pintarResumenRubros() {
+    const sel = obtenerRubrosSeleccionados()
+    if (!cvRubrosResumen) return
+    if (sel.length === 0) {
+      cvRubrosResumen.textContent = 'Elegí uno o más rubros'
+      cvRubrosResumen.style.color = 'var(--tertiary)'
+      return
+    }
+    const labels = sel.map((v) => cvRubrosInputs().find((i) => i.value === v)?.closest('label')?.textContent?.trim() || v)
+    cvRubrosResumen.textContent = labels.length <= 2 ? labels.join(', ') : `${labels.length} rubros seleccionados`
+    cvRubrosResumen.style.color = 'var(--primary)'
+  }
+  cvRubrosLista?.addEventListener('change', () => {
+    pintarResumenRubros()
+    actualizarCompletitudCv()
+  })
   const inputCvSobreMi = document.getElementById('cv-sobre-mi') as HTMLTextAreaElement
   const cvSobreMiContador = document.getElementById('cv-sobre-mi-contador') as HTMLParagraphElement
   const inputCvHabilidades = document.getElementById('cv-habilidades') as HTMLTextAreaElement
   const inputCvExperiencia = document.getElementById('cv-experiencia') as HTMLTextAreaElement
   const inputCvDisponibilidad = document.getElementById('cv-disponibilidad') as HTMLInputElement
   const inputCvWhatsapp = document.getElementById('cv-whatsapp') as HTMLInputElement
+  inputCvNombre.addEventListener('input', () => {
+    if (inputCvNombre.value.trim()) setCvFieldError(inputCvNombre, cvNombreError, null)
+  })
+  inputCvWhatsapp.addEventListener('input', () => {
+    if (inputCvWhatsapp.value.trim()) setCvFieldError(inputCvWhatsapp, cvWhatsappError, null)
+  })
+  document.getElementById('cv-ciudad-input')?.addEventListener('input', (e) => {
+    const input = e.target as HTMLInputElement
+    if (input.value.trim()) setCvFieldError(input, cvCiudadError, null)
+  })
   const inputCvEmail = document.getElementById('cv-email') as HTMLInputElement
   const inputCvDireccion = document.getElementById('cv-direccion') as HTMLInputElement
   const inputCvNivelEstudios = document.getElementById('cv-nivel-estudios') as HTMLSelectElement
@@ -126,8 +178,29 @@ export async function iniciarPanelMiCv() {
     cvSobreMiContador.style.color = lleno ? 'var(--accent-text)' : 'var(--tertiary)'
   }
 
+  function actualizarCompletitudCv() {
+    if (!cvCompletitudTexto || !cvCompletitudBarra) return
+    const ciudadVisible = document.getElementById('cv-ciudad-input') as HTMLInputElement | null
+    const checks = [
+      inputCvNombre.value.trim().length > 0,
+      !!ciudadVisible?.value.trim() && ciudadVisible?.dataset.validada === '1',
+      inputCvWhatsapp.value.trim().length > 0,
+      inputCvSobreMi.value.trim().length > 0,
+      inputCvHabilidades.value.trim().length > 0,
+      inputCvExperiencia.value.trim().length > 0,
+      inputCvDisponibilidad.value.trim().length > 0,
+      !!cvFotoBlob || (!!curriculum?.foto && !cvFotoRemovida),
+      inputCvEmail.value.trim().length > 0,
+    ]
+    const pct = Math.round((checks.filter(Boolean).length / checks.length) * 100)
+    cvCompletitudTexto.textContent = `${pct}% completo`
+    cvCompletitudBarra.style.width = `${pct}%`
+  }
+
   inputCvSobreMi.addEventListener('input', pintarContadorSobreMi)
   pintarContadorSobreMi()
+  formCv?.addEventListener('input', actualizarCompletitudCv)
+  formCv?.addEventListener('change', actualizarCompletitudCv)
   let cvFotoRemovida = false
   let cvFotoEncuadreActual = { ...ENCUADRE_CENTRADO }
   let detenerDragFoto: (() => void) | null = null
@@ -256,7 +329,7 @@ export async function iniciarPanelMiCv() {
         if (curriculum.ciudad) ciudadVisible.dataset.validada = '1'
       }
       if (hiddenCiudad) hiddenCiudad.value = curriculum.ciudad
-      inputCvRubro.value = curriculum.rubro || ''
+      setRubrosSeleccionados(curriculum.rubros || [])
       inputCvSobreMi.value = curriculum.sobreMi || ''
       pintarContadorSobreMi()
       inputCvHabilidades.value = curriculum.habilidades || ''
@@ -289,6 +362,7 @@ export async function iniciarPanelMiCv() {
     } else {
       formCvTitulo.textContent = 'Nuevo CV:'
       formCv.reset()
+      setRubrosSeleccionados([])
       pintarContadorSobreMi()
       cvFotoBlob = null
       cvFotoRemovida = false
@@ -303,6 +377,7 @@ export async function iniciarPanelMiCv() {
     if (btnCrearCv) btnCrearCv.classList.add('hidden')
     if (cvPreview) cvPreview.classList.add('hidden')
     if (cvSinDatos) cvSinDatos.classList.add('hidden')
+    actualizarCompletitudCv()
     inputCvNombre.focus()
   }
 
@@ -342,6 +417,7 @@ export async function iniciarPanelMiCv() {
       cvFotoPreview.classList.remove('hidden')
       cvFotoRemovida = false
       activarDragFotoAlCargar()
+      actualizarCompletitudCv()
     } catch (e: unknown) {
       mostrarErrorUI(
         alertaError,
@@ -361,6 +437,7 @@ export async function iniciarPanelMiCv() {
     detenerDragFoto = null
     cvFotoPreview.classList.add('hidden')
     inputCvFoto.value = ''
+    actualizarCompletitudCv()
   })
 
   btnCvFotoCentrar?.addEventListener('click', () => {
@@ -467,40 +544,38 @@ export async function iniciarPanelMiCv() {
     e.preventDefault()
     if (!sesion) return
 
-    const faltante = (mensaje: string) => {
-      mostrarErrorUI(alertaError, alertaErrorT, mensaje, alertaSuccess)
-    }
-
-    if (!inputCvNombre.value.trim()) {
-      faltante('Escribí tu nombre completo.')
-      inputCvNombre.focus()
-      return
-    }
-
     const ciudadVisible = document.getElementById('cv-ciudad-input') as HTMLInputElement
     const ciudad = ciudadVisible?.value?.trim() || ''
     const ciudadValidada = ciudadVisible?.dataset.validada === '1'
-    if (!ciudad) {
-      faltante('Escribí tu ciudad o localidad.')
-      ciudadVisible?.focus()
-      return
-    }
-    if (!ciudadValidada) {
-      faltante('Elegí tu localidad de la lista de sugerencias que aparece mientras escribís.')
-      ciudadVisible?.focus()
-      return
-    }
+    setCvFieldError(inputCvNombre, cvNombreError, null)
+    setCvFieldError(ciudadVisible, cvCiudadError, null)
+    setCvFieldError(inputCvWhatsapp, cvWhatsappError, null)
 
+    let firstInvalid: HTMLElement | null = null
+    if (!inputCvNombre.value.trim()) {
+      setCvFieldError(inputCvNombre, cvNombreError, 'Escribí tu nombre completo.')
+      firstInvalid ??= inputCvNombre
+    }
+    if (!ciudad) {
+      setCvFieldError(ciudadVisible, cvCiudadError, 'Escribí tu ciudad o localidad.')
+      firstInvalid ??= ciudadVisible
+    } else if (!ciudadValidada) {
+      setCvFieldError(ciudadVisible, cvCiudadError, 'Elegí tu localidad de la lista de sugerencias.')
+      firstInvalid ??= ciudadVisible
+    }
     if (!inputCvWhatsapp.value.trim()) {
-      faltante('Escribí tu WhatsApp de contacto.')
-      inputCvWhatsapp.focus()
+      setCvFieldError(inputCvWhatsapp, cvWhatsappError, 'Escribí tu WhatsApp de contacto.')
+      firstInvalid ??= inputCvWhatsapp
+    }
+    if (firstInvalid) {
+      firstInvalid.focus()
       return
     }
 
     const datos = {
       nombre: inputCvNombre.value.trim(),
       ciudad,
-      rubro: inputCvRubro.value || undefined,
+      rubros: obtenerRubrosSeleccionados(),
       sobreMi: inputCvSobreMi.value.trim(),
       habilidades: inputCvHabilidades.value.trim(),
       experiencia: inputCvExperiencia.value.trim(),

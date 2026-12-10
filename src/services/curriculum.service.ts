@@ -7,14 +7,33 @@ import { normalizarEncuadre } from '../utils/encuadre-imagen'
 import { traducirError } from './error.service'
 import { normalizarCiudad } from '../utils/formatters'
 
-function validarCategoriaRubro(value: unknown): value is NonNullable<Curriculum['rubro']> {
+function esCategoriaRubro(value: unknown): value is NonNullable<Curriculum['rubros']>[number] {
   return typeof value === 'string' && CATEGORIAS.some((category) => category.value === value)
 }
 
+export function normalizarRubros(value: unknown): NonNullable<Curriculum['rubros']> {
+  const items = Array.isArray(value)
+    ? value
+    : typeof value === 'string'
+      ? value.split(',')
+      : []
+  const vistos = new Set<string>()
+  const rubros: NonNullable<Curriculum['rubros']> = []
+  for (const item of items) {
+    const v = typeof item === 'string' ? item.trim() : ''
+    if (!v || vistos.has(v)) continue
+    if (esCategoriaRubro(v)) {
+      vistos.add(v)
+      rubros.push(v)
+    }
+  }
+  return rubros
+}
+
 export function mapRowToCurriculum(row: CurriculumRow): Curriculum {
-  const rubroValido = validarCategoriaRubro(row.rubro) ? row.rubro : undefined
-  if (row.rubro && !rubroValido) {
-    console.warn(`Rubro inválido para el curriculum ${row.id}: "${row.rubro}". Ignorando rubro.`)
+  const rubros = normalizarRubros(row.rubro)
+  if (row.rubro && rubros.length === 0) {
+    console.warn(`Rubro inv?lido para el curriculum ${row.id}: "${row.rubro}". Ignorando rubro.`)
   }
 
   const encuadre = normalizarEncuadre(row.foto_pos_x, row.foto_pos_y)
@@ -24,7 +43,7 @@ export function mapRowToCurriculum(row: CurriculumRow): Curriculum {
     userId: row.user_id,
     nombre: row.nombre || '',
     ciudad: row.ciudad || '',
-    rubro: rubroValido,
+    rubros: rubros.length > 0 ? rubros : undefined,
     sobreMi: row.sobre_mi || undefined,
     habilidades: row.habilidades || undefined,
     experiencia: row.experiencia || undefined,
@@ -85,7 +104,10 @@ export async function obtenerCurriculumsActivos(
   // filtro puesto, la condición es redundante y solo agrega trabajo al planner.
   if (ciudad) q = q.eq('ciudad', ciudad)
   else q = q.not('ciudad', 'eq', '')
-  if (rubro) q = q.eq('rubro', rubro)
+  const rubroFiltro = typeof rubro === 'string' ? rubro.trim() : ''
+  if (rubroFiltro && esCategoriaRubro(rubroFiltro)) {
+    q = q.or(`rubro.eq.${rubroFiltro},rubro.like.${rubroFiltro},%,rubro.like.%,${rubroFiltro},%,rubro.like.%,${rubroFiltro}`)
+  }
   const { data, error, count } = await q
 
   if (error) {
@@ -159,7 +181,7 @@ export async function obtenerCurriculumPublico(id: string): Promise<{
 export type DatosCurriculum = {
   nombre: string
   ciudad: string
-  rubro?: string
+  rubros?: string[]
   sobreMi?: string
   habilidades?: string
   experiencia?: string
@@ -180,18 +202,20 @@ export type ResultadoCurriculum =
 
 function validarDatos(datos: DatosCurriculum): string | null {
   if (!datos.nombre.trim()) {
-    return 'Escribí tu nombre completo.'
+    return 'Escrib? tu nombre completo.'
   }
   if (!datos.ciudad.trim()) {
-    return 'Escribí tu ciudad o localidad.'
+    return 'Escrib? tu ciudad o localidad.'
   }
-  // El WhatsApp es obligatorio: es el único canal de contacto que el comercio
-  // tiene para avisarle a la persona, y sin él el CV es inútil.
+  // El WhatsApp es obligatorio: es el ?nico canal de contacto que el comercio
+  // tiene para avisarle a la persona, y sin ?l el CV es in?til.
   if (!datos.whatsapp.trim()) {
-    return 'Escribí tu WhatsApp de contacto.'
+    return 'Escrib? tu WhatsApp de contacto.'
   }
-  if (datos.rubro && !validarCategoriaRubro(datos.rubro)) {
-    return 'Conocimientos inválidos.'
+  const rubros = normalizarRubros(datos.rubros)
+  const enviados = (datos.rubros ?? []).filter((r) => r.trim().length > 0)
+  if (enviados.length > 0 && rubros.length !== enviados.length) {
+    return 'Alguno de los rubros seleccionados no es v?lido.'
   }
   return null
 }
@@ -219,7 +243,7 @@ export async function guardarCurriculum(
     user_id: user.id,
     nombre: datos.nombre.trim(),
     ciudad: normalizarCiudad(datos.ciudad),
-    rubro: datos.rubro || '',
+    rubro: normalizarRubros(datos.rubros).join(','),
     sobre_mi: datos.sobreMi?.trim() || '',
     habilidades: datos.habilidades?.trim() || '',
     experiencia: datos.experiencia?.trim() || '',

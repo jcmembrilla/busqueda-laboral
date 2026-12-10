@@ -1,6 +1,34 @@
 import { supabase } from '../utils/supabase'
 import { traducirError } from './error.service'
 
+export function obtenerUrlSitio(): string {
+  return import.meta.env.PUBLIC_SITE_URL ?? window.location.origin
+}
+
+export function validarEmail(email: string): string | null {
+  const normalizado = normalizarEmail(email)
+  if (!normalizado) return 'Ingresá tu correo electrónico.'
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalizado)) {
+    return 'Ingresá un correo electrónico válido.'
+  }
+  return null
+}
+
+export function sanitizarRedirectInterno(next: string | null | undefined): string {
+  if (!next) return '/mi-cv'
+  const valor = next.trim()
+  if (!valor.startsWith('/') || valor.startsWith('//') || valor.includes('\\')) {
+    return '/mi-cv'
+  }
+  try {
+    const url = new URL(valor, obtenerUrlSitio())
+    if (url.origin !== new URL(obtenerUrlSitio()).origin) return '/mi-cv'
+    return `${url.pathname}${url.search}${url.hash}` || '/mi-cv'
+  } catch {
+    return '/mi-cv'
+  }
+}
+
 export async function obtenerSesionActiva() {
   const {
     data: { user },
@@ -8,35 +36,58 @@ export async function obtenerSesionActiva() {
   } = await supabase.auth.getUser()
 
   if (error && error.status !== 401) throw error
-  return user ? { id: user.id, email: user.email ?? '' } : null
+  const sesion = user ? { id: user.id, email: user.email ?? '' } : null
+  marcarSesionActivaHint(!!sesion)
+  return sesion
 }
 
 export async function iniciarSesionOAuth(
   provider: 'google' | 'facebook' | 'azure',
+  next = '/mi-cv',
 ): Promise<{ success: boolean; message: string }> {
-  const siteUrl = import.meta.env.PUBLIC_SITE_URL ?? window.location.origin
+  const siteUrl = obtenerUrlSitio()
+  const redirectTo = new URL('/auth/confirm', siteUrl)
+  redirectTo.searchParams.set('next', sanitizarRedirectInterno(next))
   const { error } = await supabase.auth.signInWithOAuth({
     provider,
-    options: { redirectTo: `${siteUrl}/auth/confirm` },
+    options: { redirectTo: redirectTo.toString() },
   })
 
   return error
-    ? { success: false, message: error.message }
+    ? { success: false, message: traducirError(error) }
     : { success: true, message: 'Redirigiendo...' }
+}
+
+const AUTH_HINT_KEY = 'bl_auth_hint'
+
+export function marcarSesionActivaHint(activa: boolean) {
+  try {
+    if (activa) localStorage.setItem(AUTH_HINT_KEY, '1')
+    else localStorage.removeItem(AUTH_HINT_KEY)
+  } catch {
+    // Ignorar: hint visual opcional.
+  }
+}
+
+export function tieneSesionActivaHint(): boolean {
+  try {
+    return localStorage.getItem(AUTH_HINT_KEY) === '1'
+  } catch {
+    return false
+  }
 }
 
 export async function cerrarSesion(): Promise<void> {
   const { error } = await supabase.auth.signOut()
+  marcarSesionActivaHint(false)
   if (error) throw error
 }
 
 export type ResultadoAuth =
   { success: true; confirmacionPendiente?: boolean } | { success: false; mensaje: string }
 
-// La política de contraseñas vive acá y no en la página: es la misma para
-// registro (signUp) y entraría a jugar si algún día se acepta cambio de
-// contraseña en /auth/actualizar-contrasena.
-function validarContrasena(password: string): string | null {
+// Política de contraseñas compartida por registro y recuperación.
+export function validarContrasena(password: string): string | null {
   if (password.length < 8) {
     return 'La contraseña debe tener al menos 8 caracteres e incluir letras y números.'
   }
@@ -50,28 +101,37 @@ function normalizarEmail(email: string): string {
   return email.trim().toLowerCase()
 }
 
-export async function registrarCuenta(email: string, password: string): Promise<ResultadoAuth> {
+export async function registrarCuenta(
+  email: string,
+  password: string,
+  next = '/mi-cv',
+): Promise<ResultadoAuth> {
+  const emailInvalido = validarEmail(email)
+  if (emailInvalido) return { success: false, mensaje: emailInvalido }
   const contrasenaInvalida = validarContrasena(password)
   if (contrasenaInvalida) return { success: false, mensaje: contrasenaInvalida }
 
   const emailNormalizado = normalizarEmail(email)
-  const siteUrl = import.meta.env.PUBLIC_SITE_URL ?? window.location.origin
+  const confirmUrl = new URL('/auth/confirm', obtenerUrlSitio())
+  confirmUrl.searchParams.set('next', sanitizarRedirectInterno(next))
   const { data, error } = await supabase.auth.signUp({
     email: emailNormalizado,
     password,
-    options: { emailRedirectTo: `${siteUrl}/auth/confirm` },
+    options: { emailRedirectTo: confirmUrl.toString() },
   })
 
   if (error) return { success: false, mensaje: traducirError(error) }
   // Si Supabase confirma por email antes de iniciar sesión, data.session viene
   // null y hay que avisarle al usuario que revise su casilla.
-  return { success: true, confirmacionPendiente: !data.session }
+  const confirmacionPendiente = !data.session
+  if (!confirmacionPendiente) marcarSesionActivaHint(true)
+  return { success: true, confirmacionPendiente }
 }
 
 export async function iniciarSesion(email: string, password: string): Promise<ResultadoAuth> {
-  if (!email.trim() || !password) {
-    return { success: false, mensaje: 'Completá tu correo y contraseña.' }
-  }
+  const emailInvalido = validarEmail(email)
+  if (emailInvalido) return { success: false, mensaje: emailInvalido }
+  if (!password) return { success: false, mensaje: 'Ingresá tu contraseña.' }
 
   const { error } = await supabase.auth.signInWithPassword({
     email: normalizarEmail(email),
@@ -81,5 +141,28 @@ export async function iniciarSesion(email: string, password: string): Promise<Re
   if (error) {
     return { success: false, mensaje: traducirError(error) }
   }
+  marcarSesionActivaHint(true)
   return { success: true }
+}
+
+export async function reenviarConfirmacion(
+  email: string,
+  next = '/mi-cv',
+): Promise<{ success: boolean; mensaje: string }> {
+  const emailInvalido = validarEmail(email)
+  if (emailInvalido) return { success: false, mensaje: emailInvalido }
+
+  const emailRedirectTo = new URL('/auth/confirm', obtenerUrlSitio())
+  emailRedirectTo.searchParams.set('next', sanitizarRedirectInterno(next))
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email: normalizarEmail(email),
+    options: { emailRedirectTo: emailRedirectTo.toString() },
+  })
+
+  if (error) return { success: false, mensaje: traducirError(error) }
+  return {
+    success: true,
+    mensaje: 'Te reenviamos el correo de confirmación. Revisá tu bandeja de entrada y spam.',
+  }
 }

@@ -1,0 +1,208 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Header from '../components/Header.astro'
+import Footer from '../components/Footer.astro'
+---
+
+<Layout
+  title="Panel empleador | Búsqueda Laboral"
+  description="Gestioná ofertas y encontrá candidatos."
+>
+  <main class="mx-auto min-h-dvh w-full max-w-5xl px-4 py-6 sm:px-6">
+    <Header showLocalidad={false} backHref="/" backLabel="Inicio" />
+
+    <section class="mt-4 rounded-3xl p-6 sm:p-8" style="background:var(--elevated);border:1px solid var(--border);box-shadow:var(--card-shadow)">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.16em]" style="color:var(--accent-text)">Empleadores</p>
+          <h1 class="mt-2 text-2xl font-bold sm:text-3xl" style="color:var(--primary)">Panel de contratación</h1>
+          <p class="mt-2 text-sm" style="color:var(--secondary)">Vista previa del flujo de empleador. Los datos se guardan localmente en este navegador.</p>
+        </div>
+        <a href="/empleador/nueva-oferta" class="inline-flex min-h-[48px] items-center justify-center rounded-xl px-5 py-3 text-sm font-bold text-accent-contrast" style="background:var(--accent)">
+          Publicar oferta
+        </a>
+      </div>
+
+      <div class="mt-6 grid gap-4 sm:grid-cols-3">
+        <div class="rounded-2xl p-4" style="background:var(--surface);border:1px solid var(--border)">
+          <p class="text-xs font-semibold uppercase tracking-wide" style="color:var(--tertiary)">Ofertas activas</p>
+          <p id="stat-activas" class="mt-2 text-2xl font-bold" style="color:var(--primary)">0</p>
+        </div>
+        <div class="rounded-2xl p-4" style="background:var(--surface);border:1px solid var(--border)">
+          <p class="text-xs font-semibold uppercase tracking-wide" style="color:var(--tertiary)">Borradores</p>
+          <p id="stat-borradores" class="mt-2 text-2xl font-bold" style="color:var(--primary)">0</p>
+        </div>
+        <div class="rounded-2xl p-4" style="background:var(--surface);border:1px solid var(--border)">
+          <p class="text-xs font-semibold uppercase tracking-wide" style="color:var(--tertiary)">Postulaciones</p>
+          <p id="stat-postulaciones" class="mt-2 text-2xl font-bold" style="color:var(--primary)">0</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="mt-6 rounded-3xl p-6 sm:p-8" style="background:var(--elevated);border:1px solid var(--border)">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="text-lg font-bold" style="color:var(--primary)">Mis ofertas</h2>
+        <span class="rounded-full px-3 py-1 text-xs font-semibold" style="background:var(--accent-soft);color:var(--accent-text)">Mock local</span>
+      </div>
+      <div id="offers-empty" class="mt-4 rounded-2xl p-6 text-center" style="background:var(--surface);border:1px dashed var(--border-strong)">
+        <p class="text-sm font-medium" style="color:var(--primary)">Todavía no creaste ofertas.</p>
+        <p class="mt-1 text-sm" style="color:var(--secondary)">Creá una oferta de prueba para ver el flujo.</p>
+      </div>
+      <div id="offers-list" class="mt-4 grid gap-3"></div>
+    </section>
+
+    <section class="mt-6 rounded-3xl p-6 sm:p-8" style="background:var(--elevated);border:1px solid var(--border)">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="text-lg font-bold" style="color:var(--primary)">Postulaciones recibidas</h2>
+        <span class="rounded-full px-3 py-1 text-xs font-semibold" style="background:var(--accent-soft);color:var(--accent-text)">Mock local</span>
+      </div>
+      <div id="apps-empty" class="mt-4 rounded-2xl p-6 text-center" style="background:var(--surface);border:1px dashed var(--border-strong)">
+        <p class="text-sm font-medium" style="color:var(--primary)">Aún no hay postulaciones.</p>
+        <p class="mt-1 text-sm" style="color:var(--secondary)">Cuando alguien se postule en /empleos, aparecerá acá.</p>
+      </div>
+      <div id="apps-list" class="mt-4 grid gap-3"></div>
+    </section>
+
+    <Footer />
+  </main>
+</Layout>
+
+<script>
+  type MockOffer = {
+    id: string
+    titulo: string
+    empresa: string
+    ciudad: string
+    modalidad: string
+    tipo: string
+    estado: 'publicada' | 'borrador'
+    creadaEn: string
+  }
+
+  const KEY = 'bl_mock_offers'
+  const list = document.getElementById('offers-list')
+  const empty = document.getElementById('offers-empty')
+  const statActivas = document.getElementById('stat-activas')
+  const statBorradores = document.getElementById('stat-borradores')
+  const statPostulaciones = document.getElementById('stat-postulaciones')
+  const appsList = document.getElementById('apps-list')
+  const appsEmpty = document.getElementById('apps-empty')
+  const APPS_KEY = 'bl_mock_applications'
+
+  type MockApp = { id: string; titulo: string; empresa: string; nombre: string; email: string; mensaje?: string; creadaEn: string; estado?: 'enviada' | 'vista' | 'proceso' | 'rechazada' | 'aceptada' }
+  function leerApps(): MockApp[] {
+    try { return JSON.parse(localStorage.getItem(APPS_KEY) || '[]') as MockApp[] } catch { return [] }
+  }
+  function renderApps() {
+    const apps = leerApps()
+    if (statPostulaciones) statPostulaciones.textContent = String(apps.length)
+    if (!appsList || !appsEmpty) return
+    appsList.innerHTML = ''
+    appsEmpty.classList.toggle('hidden', apps.length > 0)
+    for (const app of apps) {
+      const estado = app.estado || 'enviada'
+      const el = document.createElement('article')
+      el.className = 'rounded-2xl p-4'
+      el.style.background = 'var(--surface)'
+      el.style.border = '1px solid var(--border)'
+      el.innerHTML = `
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <p class="text-sm font-bold" style="color:var(--primary)"></p>
+            <p class="text-xs mt-1" style="color:var(--secondary)"></p>
+            <p class="text-xs mt-2" style="color:var(--tertiary)"></p>
+          </div>
+          <label class="text-xs font-medium" style="color:var(--secondary)">
+            Estado
+            <select data-app-id="${app.id}" class="mt-1 block rounded-xl border px-3 py-2 text-xs" style="background:var(--elevated);border-color:var(--border-strong);color:var(--primary)">
+              <option value="enviada">Enviada</option>
+              <option value="vista">Vista</option>
+              <option value="proceso">En proceso</option>
+              <option value="rechazada">Rechazada</option>
+              <option value="aceptada">Aceptada</option>
+            </select>
+          </label>
+        </div>`
+      const ps = el.querySelectorAll('p')
+      ps[0].textContent = `${app.nombre} · ${app.titulo}`
+      ps[1].textContent = `${app.empresa} · ${app.email}`
+      ps[2].textContent = app.mensaje || 'Sin mensaje'
+      const select = el.querySelector('select') as HTMLSelectElement
+      select.value = estado
+      appsList.appendChild(el)
+    }
+  }
+
+  function leerOfertas(): MockOffer[] {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) || '[]') as MockOffer[]
+    } catch {
+      return []
+    }
+  }
+
+  function guardarOfertas(ofertas: MockOffer[]) {
+    localStorage.setItem(KEY, JSON.stringify(ofertas))
+  }
+
+  function render() {
+    const ofertas = leerOfertas()
+    if (statActivas) statActivas.textContent = String(ofertas.filter((o) => o.estado === 'publicada').length)
+    if (statBorradores) statBorradores.textContent = String(ofertas.filter((o) => o.estado === 'borrador').length)
+    if (!list || !empty) return
+    list.innerHTML = ''
+    empty.classList.toggle('hidden', ofertas.length > 0)
+    for (const oferta of ofertas) {
+      const el = document.createElement('article')
+      el.className = 'rounded-2xl p-4'
+      el.style.background = 'var(--surface)'
+      el.style.border = '1px solid var(--border)'
+      el.innerHTML = `
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-base font-bold" style="color:var(--primary)"></h3>
+              <span class="rounded-full px-2.5 py-1 text-[11px] font-semibold" style="${oferta.estado === 'publicada' ? 'background:var(--alert-success-bg);color:var(--alert-success-text)' : 'background:var(--accent-soft);color:var(--accent-text)'}">${oferta.estado}</span>
+            </div>
+            <p class="mt-1 text-sm" style="color:var(--secondary)"></p>
+            <p class="mt-2 text-xs" style="color:var(--tertiary)"></p>
+          </div>
+          <div class="flex gap-2">
+            <button data-action="toggle" data-id="${oferta.id}" class="rounded-xl px-3 py-2 text-xs font-semibold" style="background:var(--elevated);color:var(--primary);border:1px solid var(--border-strong)"> ${oferta.estado === 'publicada' ? 'Pausar' : 'Publicar'}</button>
+            <button data-action="delete" data-id="${oferta.id}" class="rounded-xl px-3 py-2 text-xs font-semibold" style="background:var(--elevated);color:#ef4444;border:1px solid var(--border-strong)">Eliminar</button>
+          </div>
+        </div>`
+      el.querySelector('h3')!.textContent = oferta.titulo
+      el.querySelectorAll('p')[0]!.textContent = `${oferta.empresa} · ${oferta.ciudad}`
+      el.querySelectorAll('p')[1]!.textContent = `${oferta.modalidad} · ${oferta.tipo}`
+      list.appendChild(el)
+    }
+  }
+
+  list?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]')
+    if (!btn) return
+    const id = btn.dataset.id
+    const action = btn.dataset.action
+    const ofertas = leerOfertas()
+    const idx = ofertas.findIndex((o) => o.id === id)
+    if (idx < 0) return
+    if (action === 'delete') ofertas.splice(idx, 1)
+    if (action === 'toggle') ofertas[idx].estado = ofertas[idx].estado === 'publicada' ? 'borrador' : 'publicada'
+    guardarOfertas(ofertas)
+    render()
+  })
+
+  appsList?.addEventListener('change', (e) => {
+    const select = (e.target as HTMLElement).closest('select[data-app-id]') as HTMLSelectElement | null
+    if (!select) return
+    const apps = leerApps()
+    const idx = apps.findIndex((a) => a.id === select.dataset.appId)
+    if (idx < 0) return
+    apps[idx].estado = select.value as MockApp['estado']
+    localStorage.setItem(APPS_KEY, JSON.stringify(apps))
+  })
+
+  render()
+  renderApps()
+</script>
