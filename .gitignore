@@ -12,10 +12,10 @@ coverage/
 .nuxt/
 .turbo/
 .cache/
-.netlify/
 
-# Netlify
-netlify/
+# Cloudflare / Netlify (artifacts locales)
+.netlify/
+.wrangler/
 
 # Variables de entorno
 .env

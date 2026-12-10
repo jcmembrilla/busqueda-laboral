@@ -10,7 +10,7 @@ Main technologies:
 - Node.js
 - Tailwind CSS
 - Supabase
-- Netlify
+- Cloudflare Pages (deploy)
 
 Some projects may use Astro instead of React.
 
@@ -69,11 +69,12 @@ Always inspect package.json and the existing project structure before making ass
 - Keep secrets in environment variables.
 - Avoid unnecessary API changes.
 
-## Netlify
+## Cloudflare Pages
 
 - Preserve existing deployment configuration.
-- Check netlify.toml, redirects and environment variables when relevant.
-- Consider build commands and deployment compatibility.
+- Check `wrangler.jsonc` and environment variables when relevant.
+- Consider build commands and deployment compatibility (`pnpm build`, output `dist`).
+- The SSR adapter is `@astrojs/cloudflare`; keep `nodejs_compat` enabled when needed.
 
 ## Astro Projects
 

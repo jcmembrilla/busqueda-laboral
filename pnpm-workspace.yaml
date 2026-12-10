@@ -1,6 +1,15 @@
-# Permisos de build scripts (pnpm 12 reemplazó onlyBuiltDependencies por
-# allowBuilds). esbuild necesita su postinstall para preparar el binario;
-# core-js solo muestra un aviso de financiación, no hace falta construirlo.
+# Configuración de pnpm. `packages` se incluye para compatibilidad con pnpm 9
+# (Cloudflare Pages); en proyectos single-package es inocuo.
+packages:
+  - "."
+
+# pnpm 9 (Cloudflare) lee onlyBuiltDependencies.
+onlyBuiltDependencies:
+  - esbuild
+  - workerd
+
+# pnpm 12+ usa allowBuilds.
 allowBuilds:
   esbuild: true
+  workerd: true
   core-js: false

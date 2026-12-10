@@ -1,8 +1,11 @@
 # Búsqueda Laboral
 
-Aplicación independiente para buscar empleo y crear, publicar y gestionar CVs.
-Este proyecto usa Astro, Tailwind CSS y un proyecto Supabase propio. Empieza
-vacío: las cuentas y los CVs de Comercio Local no se importan.
+Aplicación web (PWA) mobile-first para **crear un CV simple**, tenerlo siempre online y compartirlo o imprimirlo.
+
+**Enfoque actual (MVP):** CV del candidato (crear, editar, publicar/ocultar, compartir, descargar PDF) y cartelera pública de CVs.
+**Futuro (posibilidad):** publicación de búsquedas laborales por empleadores.
+
+Stack: Astro + TypeScript + Tailwind CSS v4 + Supabase (proyecto propio). Las cuentas y datos de otros proyectos no se importan.
 
 ## Requisitos
 
@@ -26,9 +29,7 @@ vacío: las cuentas y los CVs de Comercio Local no se importan.
    pnpm dev
    ```
 
-La app anterior mantiene temporalmente la cartelera laboral y sus cuentas. La
-nueva instancia está separada; no apuntes este proyecto a la base de Comercio
-Local.
+La instancia de Supabase de esta app es propia e independiente: no apuntes este proyecto a la base de otro proyecto.
 
 ## Rutas
 
@@ -43,17 +44,18 @@ Local.
 
 ## Despliegue
 
-El proyecto está configurado para Netlify (`netlify.toml` incluido). Antes de
-publicar, definí `PUBLIC_SITE_URL`, agregá las URLs de confirmación y
-recuperación al allowlist de Supabase Auth y establecé el dominio final. No
-reutilices claves del proyecto Supabase de Comercio Local.
+El proyecto está configurado para Cloudflare Pages (`wrangler.jsonc` + adapter
+`@astrojs/cloudflare`). Antes de publicar, definí `PUBLIC_SITE_URL`, agregá las
+URLs de confirmación y recuperación al allowlist de Supabase Auth y establecé el
+dominio final. No reutilices claves del proyecto Supabase de Comercio Local.
+Ver `DEPLOY.md` para el paso a paso.
 
 ## Calidad
 
 ```sh
 pnpm typecheck      # astro check
-pnpm format         # prettier (configración en .prettierrc.json)
-pnpm build          # build completo para Netlify
+pnpm format         # prettier (configuración en .prettierrc.json)
+pnpm build          # build completo para Cloudflare
 ```
 
 El CI (GitHub Actions) corre typecheck y build en cada push a `main`.
