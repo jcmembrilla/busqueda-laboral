@@ -8,14 +8,10 @@ export default defineConfig({
   output: 'server',
   adapter: cloudflare({
     imageService: 'compile',
-    prerenderEnvironment: 'node',
   }),
   site: process.env.PUBLIC_SITE_URL || 'http://localhost:4321',
   integrations: [sitemap()],
   vite: {
     plugins: [tailwindcss()],
-    optimizeDeps: {
-      include: ['jspdf', 'svg2pdf.js'],
-    },
   },
 })
