@@ -48,7 +48,7 @@ Documento único de seguimiento del proyecto. Aquí se marca qué está hecho y 
 - [ ] Composición Moderno en desktop: evaluar layout de dos columnas (izq. contacto/datos, der. contenido) solo para formato `moderno`.
 - [ ] Definir si mostrar **rubro/título buscado** en el CV visible (hoy no se muestra por decisión actual).
 - [ ] Coherencia Clásico/Compacto: decidir si reciben toques de color/vida o se mantienen sobrios.
-- [ ] Pulir selector/preview en `src/pages/cv/ejemplo.astro` (estados, copy) y validar casos (sin foto, campos vacíos, textos largos, mobile/tablet/desktop). Correr `pnpm typecheck` y `pnpm build` cuando aplique.
+- [x] Pulir `src/pages/cv/ejemplo.astro` (copy/mojibake, textos del selector) y validar con `pnpm typecheck` + `pnpm build`. Pendiente revisión visual manual (casos: sin foto, campos vacíos, textos largos, mobile/tablet/desktop).
 
 ### Producto / futuro (según `PRODUCTO.md`, pospuesto)
 - [ ] Formato de impresión/PDF “bonito” (dejado para después explícitamente).

@@ -6,9 +6,7 @@ import { CV_EJEMPLO } from '../../utils/cartelera'
 import { componerOgCv } from '../../utils/cv-og'
 import type { Curriculum } from '../../utils/constants'
 
-// Los datos vienen del mismo objeto que la card de ejemplo de la cartelera.
-// Antes esta página tenía su propia copia: el postulante comparaba "el ejemplo"
-// con "mi CV" y veía dos personas distintas según por dónde entrara.
+// Los datos vienen del mismo objeto que la tarjeta de ejemplo de la cartelera.
 const ejemplo: Curriculum = {
   id: 'ejemplo',
   userId: 'ejemplo',
@@ -49,7 +47,7 @@ const ogEjemplo = componerOgCv(ejemplo)
           style="background: var(--elevated); border-bottom: 1px solid var(--border-strong)"
         >
           <p class="text-xs font-bold mb-2" style="color: var(--secondary)">
-            Probalas — elegí una plantilla
+            Probá las plantillas: elegí una
           </p>
           <div class="flex gap-2" data-formato-control>
             <button
