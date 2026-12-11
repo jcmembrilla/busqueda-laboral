@@ -78,7 +78,7 @@ function bloques(cv: Curriculum, formato: FormatoCv): string {
       .join('')}</div>`
   }
   const render = formato === 'moderno' ? bloqueModerno : bloqueClasico
-  return `<div class="px-6 sm:px-8 pb-6 space-y-4">${secciones
+  return `<div class="px-6 sm:px-8 pb-6 md:px-0 space-y-4">${secciones
     .map(([t, c]) => render(t, c))
     .join('')}</div>`
 }
@@ -88,14 +88,14 @@ function datoComp(label: string, valor: string): string {
 }
 
 function datosComplementarios(cv: Curriculum, formato: FormatoCv): string {
-  const pad = formato === 'compacto' ? 'px-5 pb-5' : 'px-6 sm:px-8 pb-6'
+  const pad = formato === 'compacto' ? 'px-5 pb-5' : 'px-6 sm:px-8 pb-6 md:px-0'
   const datos: Array<[string, string]> = []
   if (cv.nivelEstudios) datos.push(['Estudios', cv.nivelEstudios])
   if (cv.movilidad && cv.movilidad !== 'No') datos.push(['Movilidad', cv.movilidad])
   if (cv.idiomas) datos.push(['Idiomas', cv.idiomas])
   if (cv.direccion) datos.push(['Dirección', cv.direccion])
   if (datos.length === 0) return ''
-  return `<div class="${pad}"><div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 p-4 rounded-xl" style="background:var(--surface)">${datos
+  return `<div class="${pad}"><div class="grid grid-cols-1 gap-y-3 p-4 rounded-xl" style="background:var(--surface)">${datos
     .map(([l, v]) => datoComp(l, v))
     .join('')}</div></div>`
 }
@@ -106,7 +106,7 @@ function chipsHtml(cv: Curriculum, formato: FormatoCv): string {
   if (cv.ciudad) chips.push(chip(ICONOS.pin, cv.ciudad))
   if (cv.email) chips.push(chip(ICONOS.mail, cv.email))
   if (chips.length === 0) return ''
-  return `<div class="px-6 sm:px-8 pb-5"><div class="flex flex-wrap justify-center gap-2">${chips.join(
+  return `<div class="px-6 sm:px-8 pb-5 md:px-0"><div class="flex flex-wrap justify-center md:justify-start gap-2">${chips.join(
     '',
   )}</div></div>`
 }
@@ -153,6 +153,14 @@ export function renderCvHtml(
   opciones: { lazy?: boolean } = {},
 ): string {
   const lazy = opciones.lazy !== false
+  if (formato === 'moderno') {
+    const leftCol = `${chipsHtml(cv, formato)}${datosComplementarios(cv, formato)}`
+    const rightCol = `${bloques(cv, formato)}${
+      cv.whatsapp ? `<div class="px-6 sm:px-8 pb-6 md:px-0">${contactoWa(cv)}</div>` : ''
+    }`
+    const body = `<div class="md:grid md:grid-cols-[280px_1fr] md:gap-8 lg:gap-10 md:px-8 md:pb-8"><div>${leftCol}</div><div>${rightCol}</div></div>`
+    return `<div class="cv-moderno">${encabezado(cv, formato, lazy)}${body}</div>`
+  }
   const html = `${encabezado(cv, formato, lazy)}${chipsHtml(cv, formato)}${bloques(
     cv,
     formato,
@@ -161,5 +169,5 @@ export function renderCvHtml(
       ? `<div class="${formato === 'compacto' ? 'px-5 pb-5' : 'px-6 sm:px-8 pb-6'}">${contactoWa(cv)}</div>`
       : ''
   }`
-  return formato === 'moderno' ? `<div class="cv-moderno">${html}</div>` : html
+  return html
 }
