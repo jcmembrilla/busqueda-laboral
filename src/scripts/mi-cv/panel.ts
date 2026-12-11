@@ -29,9 +29,19 @@ import {
 } from '../../utils/encuadre-imagen'
 import { initPdfDownloadHandler } from '../../utils/pdf-handler'
 import { compartirLink } from '../../utils/compartir'
+import {
+  DEMO_USER_ID,
+  actualizarCurriculumDemo,
+  blobADataUrl,
+  crearCurriculumDemo,
+  esModoDemo,
+} from './demo'
 
 export async function iniciarPanelMiCv() {
-  const sesion = await obtenerSesionActiva()
+  const modoDemo = esModoDemo()
+  const sesion = modoDemo
+    ? { id: DEMO_USER_ID, email: 'demo@busqueda-laboral.local' }
+    : await obtenerSesionActiva()
   if (!sesion) {
     window.location.href = '/login?registro=cv'
     return
@@ -39,16 +49,19 @@ export async function iniciarPanelMiCv() {
 
   document.getElementById('loading-screen')?.classList.add('hidden')
   document.getElementById('contenido-cv')?.classList.remove('hidden')
+  if (modoDemo) document.getElementById('modo-demo-aviso')?.classList.remove('hidden')
 
   // Cerrar sesión: vuelve a la cartelera. Si Supabase ya no tiene sesión,
   // cerrarSesion falla pero el destino es el mismo.
   document.getElementById('btn-cerrar-sesion')?.addEventListener('click', async () => {
     const boton = document.getElementById('btn-cerrar-sesion') as HTMLButtonElement | null
     if (boton) boton.disabled = true
-    try {
-      await cerrarSesion()
-    } catch {
-      // Sin sesión activa: igual redirigimos.
+    if (!modoDemo) {
+      try {
+        await cerrarSesion()
+      } catch {
+        // Sin sesión activa: igual redirigimos.
+      }
     }
     window.location.assign('/')
   })
@@ -88,8 +101,12 @@ export async function iniciarPanelMiCv() {
   const btnEliminarCv = document.getElementById('btn-eliminar-cv') as HTMLButtonElement
   const formCv = document.getElementById('form-cv') as HTMLFormElement
   const formCvTitulo = document.getElementById('form-cv-titulo') as HTMLParagraphElement
-  const cvCompletitudTexto = document.getElementById('cv-completitud-texto') as HTMLParagraphElement | null
-  const cvCompletitudBarra = document.getElementById('cv-completitud-barra') as HTMLDivElement | null
+  const cvCompletitudTexto = document.getElementById(
+    'cv-completitud-texto',
+  ) as HTMLParagraphElement | null
+  const cvCompletitudBarra = document.getElementById(
+    'cv-completitud-barra',
+  ) as HTMLDivElement | null
   const cvNombreError = document.getElementById('cv-nombre-error')
   const cvCiudadError = document.getElementById('cv-ciudad-error')
   const cvWhatsappError = document.getElementById('cv-whatsapp-error')
@@ -99,7 +116,11 @@ export async function iniciarPanelMiCv() {
       el.textContent = msg ?? ''
       el.classList.toggle('hidden', !msg)
     }
-    if (input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement || input instanceof HTMLSelectElement) {
+    if (
+      input instanceof HTMLInputElement ||
+      input instanceof HTMLTextAreaElement ||
+      input instanceof HTMLSelectElement
+    ) {
       input.toggleAttribute('aria-invalid', !!msg)
     }
   }
@@ -107,9 +128,12 @@ export async function iniciarPanelMiCv() {
   const inputCvNombre = document.getElementById('cv-nombre') as HTMLInputElement
   const cvRubrosLista = document.getElementById('cv-rubros-lista') as HTMLDivElement | null
   const cvRubrosResumen = document.getElementById('cv-rubros-resumen') as HTMLSpanElement | null
-  const cvRubrosInputs = () => Array.from(document.querySelectorAll<HTMLInputElement>('input[name="cv-rubro"]'))
+  const cvRubrosInputs = () =>
+    Array.from(document.querySelectorAll<HTMLInputElement>('input[name="cv-rubro"]'))
   function obtenerRubrosSeleccionados(): string[] {
-    return cvRubrosInputs().filter((i) => i.checked).map((i) => i.value)
+    return cvRubrosInputs()
+      .filter((i) => i.checked)
+      .map((i) => i.value)
   }
   function setRubrosSeleccionados(rubros: string[]) {
     const set = new Set(rubros)
@@ -124,8 +148,15 @@ export async function iniciarPanelMiCv() {
       cvRubrosResumen.style.color = 'var(--tertiary)'
       return
     }
-    const labels = sel.map((v) => cvRubrosInputs().find((i) => i.value === v)?.closest('label')?.textContent?.trim() || v)
-    cvRubrosResumen.textContent = labels.length <= 2 ? labels.join(', ') : `${labels.length} rubros seleccionados`
+    const labels = sel.map(
+      (v) =>
+        cvRubrosInputs()
+          .find((i) => i.value === v)
+          ?.closest('label')
+          ?.textContent?.trim() || v,
+    )
+    cvRubrosResumen.textContent =
+      labels.length <= 2 ? labels.join(', ') : `${labels.length} rubros seleccionados`
     cvRubrosResumen.style.color = 'var(--primary)'
   }
   cvRubrosLista?.addEventListener('change', () => {
@@ -224,6 +255,11 @@ export async function iniciarPanelMiCv() {
   // cuando se envíe el formulario.
   async function persistirEncuadreFoto(encuadre: { x: number; y: number }) {
     if (cvFotoBlob || cvFotoRemovida || !curriculum) return
+    if (modoDemo) {
+      curriculum = { ...curriculum, fotoPosX: encuadre.x, fotoPosY: encuadre.y }
+      renderizarPreviewCv()
+      return
+    }
     const res = await guardarEncuadreFoto(encuadre.x, encuadre.y)
     if (!res.success) {
       mostrarErrorUI(
@@ -391,7 +427,7 @@ export async function iniciarPanelMiCv() {
   }
 
   async function cargarMiCv() {
-    curriculum = await obtenerCurriculumPropio()
+    curriculum = modoDemo ? crearCurriculumDemo() : await obtenerCurriculumPropio()
     mostrarEstadoCv()
   }
 
@@ -448,6 +484,19 @@ export async function iniciarPanelMiCv() {
 
   btnToggleCv?.addEventListener('click', async () => {
     if (!curriculum) return
+    if (modoDemo) {
+      curriculum = { ...curriculum, activo: !curriculum.activo }
+      mostrarEstadoCv()
+      mostrarExito(
+        alertaSuccess,
+        alertaSuccessT,
+        curriculum.activo
+          ? 'Tu CV está publicado en la cartelera. (demo)'
+          : 'Tu CV ya no aparece en la cartelera. (demo)',
+        alertaError,
+      )
+      return
+    }
     const res = await cambiarEstadoCurriculum(!curriculum.activo)
     if (res.success && res.curriculum) {
       curriculum = res.curriculum
@@ -482,6 +531,12 @@ export async function iniciarPanelMiCv() {
   btnEliminarCv?.addEventListener('click', async () => {
     if (!curriculum) return
     if (!window.confirm('¿Eliminás tu CV de la cartelera? Esta acción no se puede deshacer.')) {
+      return
+    }
+    if (modoDemo) {
+      curriculum = null
+      mostrarEstadoCv()
+      mostrarExito(alertaSuccess, alertaSuccessT, 'Tu CV fue eliminado. (demo)', alertaError)
       return
     }
     const res = await eliminarCurriculum()
@@ -529,9 +584,11 @@ export async function iniciarPanelMiCv() {
         cvPreviewCard.appendChild(generando)
         await new Promise((r) => setTimeout(r, 700))
         renderizarPreviewCv()
-        const res = await actualizarFormatoCurriculum(formato)
-        if (res.success && res.curriculum) {
-          curriculum = res.curriculum
+        if (!modoDemo) {
+          const res = await actualizarFormatoCurriculum(formato)
+          if (res.success && res.curriculum) {
+            curriculum = res.curriculum
+          }
         }
       } else {
         renderizarPreviewCv()
@@ -560,7 +617,11 @@ export async function iniciarPanelMiCv() {
       setCvFieldError(ciudadVisible, cvCiudadError, 'Escribí tu ciudad o localidad.')
       firstInvalid ??= ciudadVisible
     } else if (!ciudadValidada) {
-      setCvFieldError(ciudadVisible, cvCiudadError, 'Elegí tu localidad de la lista de sugerencias.')
+      setCvFieldError(
+        ciudadVisible,
+        cvCiudadError,
+        'Elegí tu localidad de la lista de sugerencias.',
+      )
       firstInvalid ??= ciudadVisible
     }
     if (!inputCvWhatsapp.value.trim()) {
@@ -595,7 +656,9 @@ export async function iniciarPanelMiCv() {
     const fotoAnterior = curriculum?.foto
     if (cvFotoBlob) {
       try {
-        foto = await procesarImagen(cvFotoBlob, sesion.id, 'cv-foto')
+        foto = modoDemo
+          ? await blobADataUrl(cvFotoBlob)
+          : await procesarImagen(cvFotoBlob, sesion.id, 'cv-foto')
       } catch (err: unknown) {
         mostrarErrorUI(
           alertaError,
@@ -607,6 +670,17 @@ export async function iniciarPanelMiCv() {
       }
     } else if (!cvFotoRemovida && curriculum?.foto) {
       foto = curriculum.foto
+    }
+
+    if (modoDemo) {
+      curriculum = actualizarCurriculumDemo(curriculum, datos, foto)
+      cerrarFormCv()
+      mostrarEstadoCv()
+      const mensajeDemo = curriculum.activo
+        ? 'Tu CV se guardó correctamente. (demo)'
+        : 'Tu CV se guardó correctamente. Quedó sin publicar. (demo)'
+      mostrarExito(alertaSuccess, alertaSuccessT, mensajeDemo, alertaError)
+      return
     }
 
     const res = await guardarCurriculum(datos, foto)
