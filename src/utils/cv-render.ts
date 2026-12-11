@@ -67,7 +67,7 @@ function bloqueCompacto(titulo: string, contenido: string): string {
 
 function bloques(cv: Curriculum, formato: FormatoCv): string {
   const secciones: Array<[string, string]> = []
-  if (cv.sobreMi) secciones.push(['Sobre mi', cv.sobreMi])
+  if (cv.sobreMi) secciones.push(['Sobre mí', cv.sobreMi])
   if (cv.habilidades) secciones.push(['Habilidades', cv.habilidades])
   if (cv.experiencia) secciones.push(['Experiencia', cv.experiencia])
   if (cv.disponibilidad) secciones.push(['Disponibilidad', cv.disponibilidad])
@@ -93,7 +93,7 @@ function datosComplementarios(cv: Curriculum, formato: FormatoCv): string {
   if (cv.nivelEstudios) datos.push(['Estudios', cv.nivelEstudios])
   if (cv.movilidad && cv.movilidad !== 'No') datos.push(['Movilidad', cv.movilidad])
   if (cv.idiomas) datos.push(['Idiomas', cv.idiomas])
-  if (cv.direccion) datos.push(['Direccion', cv.direccion])
+  if (cv.direccion) datos.push(['Dirección', cv.direccion])
   if (datos.length === 0) return ''
   return `<div class="${pad}"><div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 p-4 rounded-xl" style="background:var(--surface)">${datos
     .map(([l, v]) => datoComp(l, v))

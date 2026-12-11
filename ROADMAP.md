@@ -44,7 +44,7 @@ Documento único de seguimiento del proyecto. Aquí se marca qué está hecho y 
 
 ### CV / Diseño
 - [ ] Ajuste fino de paleta Moderno (matiz/intensidad azul-cyan, posible segundo acento puntual).
-- [ ] Restaurar tildes/acentos correctamente en `src/utils/cv-render.ts` (hoy hay textos sin tilde por limpieza de mojibake: “Sobre mi”, “Direccion”, etc.).
+- [x] Restaurar tildes/acentos correctamente en `src/utils/cv-render.ts` (“Sobre mí”, “Dirección”, separador “·”).
 - [ ] Composición Moderno en desktop: evaluar layout de dos columnas (izq. contacto/datos, der. contenido) solo para formato `moderno`.
 - [ ] Definir si mostrar **rubro/título buscado** en el CV visible (hoy no se muestra por decisión actual).
 - [ ] Coherencia Clásico/Compacto: decidir si reciben toques de color/vida o se mantienen sobrios.
