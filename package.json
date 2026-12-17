@@ -12,7 +12,9 @@
     "astro": "astro",
     "typecheck": "astro check",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "diagnose:auth": "node scripts/diagnose-auth.mjs",
+    "seed:ciudades": "node scripts/generar-seed-ciudades.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "14.4.10",

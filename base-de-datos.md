@@ -1,5 +1,8 @@
 # Arquitectura de base de datos — Búsqueda Laboral
 
+> Última actualización: 2026-12-08  
+> Referencia de esquema (fuente ejecutable: `scripts/migrations/001-empleo-inicial.sql`). Setup/estado: [`conexion-base-de-datos.md`](./conexion-base-de-datos.md).
+
 ## Estado
 
 Documento alineado al **MVP actual** (CV del candidato). La fuente de verdad del esquema es:

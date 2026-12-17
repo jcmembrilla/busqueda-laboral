@@ -1,5 +1,6 @@
 import { supabase } from '../utils/supabase'
 import { traducirError } from './error.service'
+import { formatAuthErrorForUi, logAuthDebug, logAuthError } from '../utils/auth-debug'
 
 export function obtenerUrlSitio(): string {
   return import.meta.env.PUBLIC_SITE_URL ?? window.location.origin
@@ -48,14 +49,17 @@ export async function iniciarSesionOAuth(
   const siteUrl = obtenerUrlSitio()
   const redirectTo = new URL('/auth/confirm', siteUrl)
   redirectTo.searchParams.set('next', sanitizarRedirectInterno(next))
+  logAuthDebug('oauth:start', { provider, siteUrl, redirectTo: redirectTo.toString(), next })
   const { error } = await supabase.auth.signInWithOAuth({
     provider,
     options: { redirectTo: redirectTo.toString() },
   })
 
-  return error
-    ? { success: false, message: traducirError(error) }
-    : { success: true, message: 'Redirigiendo...' }
+  if (error) {
+    logAuthError('oauth:error', error, { provider, redirectTo: redirectTo.toString() })
+    return { success: false, message: formatAuthErrorForUi(error, traducirError(error)) }
+  }
+  return { success: true, message: 'Redirigiendo...' }
 }
 
 const AUTH_HINT_KEY = 'bl_auth_hint'
@@ -112,15 +116,21 @@ export async function registrarCuenta(
   if (contrasenaInvalida) return { success: false, mensaje: contrasenaInvalida }
 
   const emailNormalizado = normalizarEmail(email)
-  const confirmUrl = new URL('/auth/confirm', obtenerUrlSitio())
+  const siteUrl = obtenerUrlSitio()
+  const confirmUrl = new URL('/auth/confirm', siteUrl)
   confirmUrl.searchParams.set('next', sanitizarRedirectInterno(next))
+  const emailRedirectTo = confirmUrl.toString()
+  logAuthDebug('signup:start', { siteUrl, emailRedirectTo, next })
   const { data, error } = await supabase.auth.signUp({
     email: emailNormalizado,
     password,
-    options: { emailRedirectTo: confirmUrl.toString() },
+    options: { emailRedirectTo },
   })
 
-  if (error) return { success: false, mensaje: traducirError(error) }
+  if (error) {
+    logAuthError('signup:error', error, { siteUrl, emailRedirectTo })
+    return { success: false, mensaje: formatAuthErrorForUi(error, traducirError(error)) }
+  }
   // Si Supabase confirma por email antes de iniciar sesión, data.session viene
   // null y hay que avisarle al usuario que revise su casilla.
   const confirmacionPendiente = !data.session
@@ -133,15 +143,18 @@ export async function iniciarSesion(email: string, password: string): Promise<Re
   if (emailInvalido) return { success: false, mensaje: emailInvalido }
   if (!password) return { success: false, mensaje: 'Ingresá tu contraseña.' }
 
+  logAuthDebug('login:start', { email: normalizarEmail(email) })
   const { error } = await supabase.auth.signInWithPassword({
     email: normalizarEmail(email),
     password,
   })
 
   if (error) {
-    return { success: false, mensaje: traducirError(error) }
+    logAuthError('login:error', error, { email: normalizarEmail(email) })
+    return { success: false, mensaje: formatAuthErrorForUi(error, traducirError(error)) }
   }
   marcarSesionActivaHint(true)
+  logAuthDebug('login:ok')
   return { success: true }
 }
 
@@ -152,15 +165,21 @@ export async function reenviarConfirmacion(
   const emailInvalido = validarEmail(email)
   if (emailInvalido) return { success: false, mensaje: emailInvalido }
 
-  const emailRedirectTo = new URL('/auth/confirm', obtenerUrlSitio())
+  const siteUrl = obtenerUrlSitio()
+  const emailRedirectTo = new URL('/auth/confirm', siteUrl)
   emailRedirectTo.searchParams.set('next', sanitizarRedirectInterno(next))
+  const redirectTo = emailRedirectTo.toString()
+  logAuthDebug('resend:start', { siteUrl, emailRedirectTo: redirectTo })
   const { error } = await supabase.auth.resend({
     type: 'signup',
     email: normalizarEmail(email),
-    options: { emailRedirectTo: emailRedirectTo.toString() },
+    options: { emailRedirectTo: redirectTo },
   })
 
-  if (error) return { success: false, mensaje: traducirError(error) }
+  if (error) {
+    logAuthError('resend:error', error, { siteUrl, emailRedirectTo: redirectTo })
+    return { success: false, mensaje: formatAuthErrorForUi(error, traducirError(error)) }
+  }
   return {
     success: true,
     mensaje: 'Te reenviamos el correo de confirmación. Revisá tu bandeja de entrada y spam.',

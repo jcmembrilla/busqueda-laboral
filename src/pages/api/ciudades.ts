@@ -48,10 +48,26 @@ export const GET: APIRoute = async ({ request }) => {
 
     if (error) {
       console.error('[ciudades] Error en consulta Supabase:', error)
+    }
+
+    if (data && data.length > 0) return json(data)
+
+    // Fallback: localidades ya usadas en CVs (sirve cuando `ciudades` no tiene seed)
+    const { data: cvs, error: cvErr } = await supabase
+      .from('curriculums')
+      .select('ciudad')
+      .eq('activo', true)
+      .ilike('ciudad', `%${q}%`)
+      .not('ciudad', 'is', null)
+      .limit(20)
+
+    if (cvErr) {
+      console.error('[ciudades] Error en fallback curriculums:', cvErr)
       return json([])
     }
 
-    return json(data || [])
+    const unicas = [...new Set((cvs || []).map((r) => (r.ciudad || '').trim()).filter(Boolean))].slice(0, 10)
+    return json(unicas.map((nombre) => ({ nombre, provincia: '' })))
   } catch (err) {
     console.error('[ciudades] Error inesperado:', err)
     return json([])

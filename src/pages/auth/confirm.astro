@@ -30,6 +30,7 @@ import AuthShell from '../../components/auth/AuthShell.astro'
   import { supabase } from '../../utils/supabase'
   import { traducirError, traducirErrorDescripcion } from '../../services/error.service'
   import { marcarSesionActivaHint, sanitizarRedirectInterno } from '../../services/auth.service'
+  import { isAuthDebugEnabled, logAuthDebug, logAuthError, serializeAuthError } from '../../utils/auth-debug'
 
   const title = document.getElementById('confirm-title')
   const message = document.getElementById('confirm-message')
@@ -54,14 +55,32 @@ import AuthShell from '../../components/auth/AuthShell.astro'
   const errorDescription =
     params.get('error_description') ?? hashParams.get('error_description') ?? ''
 
+  logAuthDebug('confirm:params', {
+    href: window.location.href,
+    next,
+    hasCode: !!params.get('code'),
+    type: params.get('type') ?? hashParams.get('type'),
+    errorCode,
+    errorDescription,
+  })
+
   if (errorCode) {
-    mostrarFallo(traducirErrorDescripcion(errorDescription || errorCode))
+    logAuthError('confirm:callback-error', { code: errorCode, message: errorDescription })
+    const base = traducirErrorDescripcion(errorDescription || errorCode)
+    const extra = isAuthDebugEnabled() ? ` (code=${errorCode}${errorDescription ? `, desc=${errorDescription}` : ''})` : ''
+    mostrarFallo(base + extra)
   } else {
     const code = params.get('code')
     let exchangeError: string | null = null
+    let exchangeErrorDetails: Record<string, unknown> | null = null
     if (code) {
       const { error } = await supabase.auth.exchangeCodeForSession(code)
-      if (error) exchangeError = traducirError(error)
+      if (error) {
+        exchangeErrorDetails = logAuthError('confirm:exchangeCodeForSession', error)
+        exchangeError = traducirError(error)
+      } else {
+        logAuthDebug('confirm:exchangeCodeForSession:ok')
+      }
     }
 
     const { data, error } = await supabase.auth.getSession()
@@ -69,12 +88,17 @@ import AuthShell from '../../components/auth/AuthShell.astro'
       marcarSesionActivaHint(true)
       window.location.replace(next)
     } else {
-      mostrarFallo(
+      if (error) logAuthError('confirm:getSession', error)
+      const base =
         exchangeError ||
-          (error
-            ? traducirError(error)
-            : 'El enlace puede haber vencido o ya fue utilizado. Iniciá sesión o pedí uno nuevo.'),
-      )
+        (error
+          ? traducirError(error)
+          : 'El enlace puede haber vencido o ya fue utilizado. Iniciá sesión o pedí uno nuevo.')
+      const debugExtra =
+        isAuthDebugEnabled() && (exchangeErrorDetails || error)
+          ? ` [debug: ${JSON.stringify(exchangeErrorDetails ?? serializeAuthError(error))}]`
+          : ''
+      mostrarFallo(base + debugExtra)
     }
   }
 </script>

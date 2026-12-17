@@ -603,7 +603,6 @@ export async function iniciarPanelMiCv() {
 
     const ciudadVisible = document.getElementById('cv-ciudad-input') as HTMLInputElement
     const ciudad = ciudadVisible?.value?.trim() || ''
-    const ciudadValidada = ciudadVisible?.dataset.validada === '1'
     setCvFieldError(inputCvNombre, cvNombreError, null)
     setCvFieldError(ciudadVisible, cvCiudadError, null)
     setCvFieldError(inputCvWhatsapp, cvWhatsappError, null)
@@ -616,12 +615,8 @@ export async function iniciarPanelMiCv() {
     if (!ciudad) {
       setCvFieldError(ciudadVisible, cvCiudadError, 'Escribí tu ciudad o localidad.')
       firstInvalid ??= ciudadVisible
-    } else if (!ciudadValidada) {
-      setCvFieldError(
-        ciudadVisible,
-        cvCiudadError,
-        'Elegí tu localidad de la lista de sugerencias.',
-      )
+    } else if (ciudad.length < 2) {
+      setCvFieldError(ciudadVisible, cvCiudadError, 'Escribí una ciudad o localidad válida.')
       firstInvalid ??= ciudadVisible
     }
     if (!inputCvWhatsapp.value.trim()) {

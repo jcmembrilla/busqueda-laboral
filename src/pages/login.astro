@@ -20,6 +20,7 @@ const nextParam = Astro.url.searchParams.get('next') ?? '/mi-cv'
     role="status"
     aria-live="polite"
   ></div>
+  <pre id="auth-debug" class="mb-5 hidden overflow-auto rounded-xl border p-3 text-[11px] whitespace-pre-wrap" style="background:var(--surface);border-color:var(--border-strong);color:var(--secondary)"></pre>
 
   <form
     id="auth-form"
@@ -96,6 +97,29 @@ const nextParam = Astro.url.searchParams.get('next') ?? '/mi-cv'
     </button>
   </form>
 
+  <div class="mt-5">
+    <div class="flex items-center gap-3">
+      <div class="h-px flex-1" style="background:var(--border)"></div>
+      <span class="text-xs" style="color:var(--tertiary)">o</span>
+      <div class="h-px flex-1" style="background:var(--border)"></div>
+    </div>
+    <button
+      id="btn-google"
+      type="button"
+      class="mt-4 flex w-full items-center justify-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-opacity disabled:opacity-60"
+      style="background:var(--surface);color:var(--primary);border:1px solid var(--border-strong)"
+    >
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+        <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615Z"/>
+        <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18Z"/>
+        <path fill="#FBBC05" d="M3.964 10.706A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.706V4.962H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.038l3.007-2.332Z"/>
+        <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.582C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.962L3.964 7.294C4.672 5.167 6.656 3.58 9 3.58Z"/>
+      </svg>
+      <span id="btn-google-text">Continuar con Google</span>
+    </button>
+    <p id="google-error" class="mt-2 hidden text-xs text-center" style="color:var(--alert-error-text)"></p>
+  </div>
+
   <div class="mt-6 space-y-2 text-center">
     <button
       id="auth-toggle"
@@ -123,6 +147,7 @@ const nextParam = Astro.url.searchParams.get('next') ?? '/mi-cv'
 <script>
   import {
     iniciarSesion,
+    iniciarSesionOAuth,
     obtenerSesionActiva,
     reenviarConfirmacion,
     registrarCuenta,
@@ -139,8 +164,12 @@ const nextParam = Astro.url.searchParams.get('next') ?? '/mi-cv'
   const title = document.getElementById('auth-title')
   const description = document.getElementById('auth-description')
   const message = document.getElementById('auth-message')
+  const debugBox = document.getElementById('auth-debug') as HTMLPreElement | null
   const resendBtn = document.getElementById('resend-confirmation') as HTMLButtonElement | null
   const togglePassword = document.getElementById('toggle-password') as HTMLButtonElement | null
+  const googleBtn = document.getElementById('btn-google') as HTMLButtonElement | null
+  const googleBtnText = document.getElementById('btn-google-text')
+  const googleError = document.getElementById('google-error')
   const reqLength = document.getElementById('req-length')
   const reqLetter = document.getElementById('req-letter')
   const reqNumber = document.getElementById('req-number')
@@ -193,10 +222,14 @@ const nextParam = Astro.url.searchParams.get('next') ?? '/mi-cv'
   const next = sanitizarRedirectInterno(form.dataset.next)
   let isRegister = form.dataset.registro === 'true'
 
-  const sesion = await obtenerSesionActiva().catch(() => null)
-  if (sesion) {
-    window.location.replace(next)
-  }
+  // No bloquear la UI: verificar sesión en segundo plano (los handlers se registran igual).
+  void obtenerSesionActiva()
+    .then((sesion) => {
+      if (sesion) window.location.replace(next)
+    })
+    .catch((error) => {
+      console.warn('[auth] No se pudo verificar sesión al cargar login', error)
+    })
 
   function showMessage(text: string, isError = false) {
     if (!message) return
@@ -204,6 +237,14 @@ const nextParam = Astro.url.searchParams.get('next') ?? '/mi-cv'
     message.classList.remove('hidden')
     message.style.background = isError ? 'var(--alert-error-bg)' : 'var(--alert-success-bg)'
     message.style.color = isError ? 'var(--alert-error-text)' : 'var(--alert-success-text)'
+  }
+
+  function showDebug(payload: unknown) {
+    if (!debugBox) return
+    const enabled = import.meta.env.DEV || new URLSearchParams(window.location.search).get('debug') === '1' || localStorage.getItem('bl_debug') === '1'
+    if (!enabled) return
+    debugBox.textContent = typeof payload === 'string' ? payload : JSON.stringify(payload, null, 2)
+    debugBox.classList.remove('hidden')
   }
 
   function pintarRequisitosPassword() {
@@ -271,6 +312,35 @@ const nextParam = Astro.url.searchParams.get('next') ?? '/mi-cv'
     }
   })
 
+  googleBtn?.addEventListener('click', async () => {
+    if (!googleBtn) return
+    googleBtn.disabled = true
+    if (googleBtnText) googleBtnText.textContent = 'Conectando con Google...'
+    googleError?.classList.add('hidden')
+    try {
+      const res = await iniciarSesionOAuth('google', next)
+      if (!res.success) {
+        if (googleError) {
+          googleError.textContent = res.message
+          googleError.classList.remove('hidden')
+        }
+        showDebug((window as any).__lastAuthDebug ?? { message: res.message })
+        googleBtn.disabled = false
+        if (googleBtnText) googleBtnText.textContent = 'Continuar con Google'
+      }
+      // success: redirige a Google
+    } catch (error) {
+      console.error('[auth] google oauth error', error)
+      if (googleError) {
+        googleError.textContent = error instanceof Error ? error.message : 'No se pudo conectar con Google.'
+        googleError.classList.remove('hidden')
+      }
+      showDebug(error instanceof Error ? { name: error.name, message: error.message } : { error })
+      googleBtn.disabled = false
+      if (googleBtnText) googleBtnText.textContent = 'Continuar con Google'
+    }
+  })
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault()
     const emailOk = validarEmailCampo()
@@ -290,6 +360,7 @@ const nextParam = Astro.url.searchParams.get('next') ?? '/mi-cv'
 
       if (!accion.success) {
         showMessage(accion.mensaje, true)
+        showDebug((window as any).__lastAuthDebug ?? { message: accion.mensaje })
         return
       }
       if ('confirmacionPendiente' in accion && accion.confirmacionPendiente) {
@@ -301,12 +372,11 @@ const nextParam = Astro.url.searchParams.get('next') ?? '/mi-cv'
       }
       window.location.assign(next)
     } catch (error) {
-      showMessage(
-        error instanceof Error
-          ? error.message
-          : 'No se pudo completar la operación. Probá de nuevo.',
-        true,
-      )
+      console.error('[auth] login submit error', error)
+      const msg = error instanceof Error ? error.message : 'No se pudo completar la operación. Probá de nuevo.'
+      const debug = import.meta.env.DEV && error instanceof Error ? ` (${error.name})` : ''
+      showMessage(msg + debug, true)
+      showDebug(error instanceof Error ? { name: error.name, message: error.message, stack: error.stack } : { error })
     } finally {
       submit.disabled = false
       submit.textContent = isRegister ? 'Crear cuenta' : 'Iniciar sesión'

@@ -93,10 +93,14 @@ const nextParam = Astro.url.searchParams.get('next') ?? '/mi-cv'
     emailInput.toggleAttribute('aria-invalid', !!msg)
   }
 
-  const sesion = await obtenerSesionActiva().catch(() => null)
-  if (sesion) {
-    window.location.replace(next)
-  }
+  // No bloquear la UI: verificar sesión en segundo plano.
+  void obtenerSesionActiva()
+    .then((sesion) => {
+      if (sesion) window.location.replace(next)
+    })
+    .catch((error) => {
+      console.warn('[auth] No se pudo verificar sesión al cargar recuperar', error)
+    })
 
   let isSubmitting = false
 

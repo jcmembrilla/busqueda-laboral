@@ -2,19 +2,16 @@
 
 ## Project Context
 
-This project is a Progressive Web Application (PWA).
+This project is a Progressive Web Application (PWA) mobile-first.
 
-Main technologies:
-- React
-- TypeScript
-- Node.js
-- Tailwind CSS
-- Supabase
-- Cloudflare Pages (deploy)
+Main technologies (stack real del repo):
+- Astro 7 (SSR, output `server`) + TypeScript
+- Tailwind CSS v4
+- Supabase (Auth, DB, Storage)
+- Cloudflare Pages (deploy) con adapter `@astrojs/cloudflare`
+- Node.js 22+ / pnpm
 
-Some projects may use Astro instead of React.
-
-Always inspect package.json and the existing project structure before making assumptions about the stack or dependencies.
+Always inspect `package.json` and the existing project structure before making assumptions about the stack or dependencies.
 
 ## General Development Rules
 
@@ -26,15 +23,14 @@ Always inspect package.json and the existing project structure before making ass
 - Never replace existing implementations without understanding them.
 - Do not modify unrelated files.
 
-## React and TypeScript
+## Astro and TypeScript
 
-- Use functional components and hooks.
-- Prefer reusable components.
-- Keep business logic separate from presentation when appropriate.
-- Avoid unnecessary re-renders.
-- Use explicit types and interfaces.
+- Use Astro components/pages for routing and layout; use client scripts only where interactivity is needed.
+- Keep business logic in `src/services/` or `src/utils/`; keep UI in components/pages.
+- Use explicit types and interfaces; respect `src/utils/database.types.ts`.
 - Handle loading, error and empty states.
-- Respect existing routing and state management.
+- Respect server-side vs client-side boundaries (SSR + Cloudflare adapter).
+- Do not introduce a UI framework (React/Vue/etc.) without an explicit reason.
 
 ## Tailwind CSS
 
@@ -76,13 +72,11 @@ Always inspect package.json and the existing project structure before making ass
 - Consider build commands and deployment compatibility (`pnpm build`, output `dist`).
 - The SSR adapter is `@astrojs/cloudflare`; keep `nodejs_compat` enabled when needed.
 
-## Astro Projects
+## Astro (notas del proyecto)
 
-If Astro is detected:
-- Respect its existing architecture.
-- Use Astro components and layouts appropriately.
-- Use React components only where necessary.
-- Respect server-side and client-side rendering boundaries.
+- Respetar la arquitectura existente (`src/pages`, `src/components`, `src/layouts`, `src/services`, `src/utils`).
+- Usar componentes/layouts Astro de forma apropiada.
+- Respetar límites SSR/cliente; en cliente usar scripts mínimos.
 
 ## Workflow
 
@@ -130,11 +124,11 @@ Never claim a feature works without verifying it.
 
 ## Dependencies
 
-- Inspect package.json before installing dependencies.
+- Inspect `package.json` before installing dependencies.
 - Prefer existing libraries over adding new ones.
 - Never install a dependency without explaining why it is needed.
 - Check compatibility with the existing project versions.
-- Avoid unnecessary changes to package-lock.json or other lockfiles.
+- Use `pnpm`; avoid unnecessary changes to `pnpm-lock.yaml` (or other lockfiles).
 
 ## Error Handling
 
@@ -143,16 +137,6 @@ Never claim a feature works without verifying it.
 - Handle network failures and API errors.
 - Consider loading, success, empty and failure states.
 - Avoid exposing internal errors or sensitive information to users.
-
-## UI and UX
-
-- Design mobile-first interfaces.
-- Ensure responsive behavior on mobile, tablet and desktop.
-- Maintain consistent spacing, typography and colors.
-- Use accessible semantic HTML.
-- Provide clear feedback for user actions.
-- Consider touch interactions and small screens.
-- Avoid unnecessary visual complexity.
 
 ## UI and UX
 

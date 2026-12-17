@@ -61,6 +61,12 @@ const {
       let indiceSeleccionado = -1
       let resultados = []
 
+      // Si viene precargada, aceptarla como válida.
+      if (input.value.trim().length >= 2) {
+        input.dataset.validada = '1'
+        hidden.value = input.value.trim()
+      }
+
       function cerrarSugerencias() {
         lista.classList.add('hidden')
         lista.innerHTML = ''
@@ -152,7 +158,9 @@ const {
 
       input.addEventListener('input', function () {
         const val = input.value.trim()
-        input.dataset.validada = ''
+        // Permitir entrada manual: la lista es ayuda, no un bloqueo.
+        hidden.value = val
+        input.dataset.validada = val.length >= 2 ? '1' : ''
         if (timeoutId) clearTimeout(timeoutId)
 
         if (val.length < 2) {
@@ -209,6 +217,9 @@ const {
       })
 
       input.addEventListener('blur', function () {
+        const val = input.value.trim()
+        hidden.value = val
+        input.dataset.validada = val.length >= 2 ? '1' : ''
         setTimeout(function () {
           if (!lista.classList.contains('hidden')) {
             cerrarSugerencias()

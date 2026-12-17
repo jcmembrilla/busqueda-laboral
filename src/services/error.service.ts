@@ -37,6 +37,8 @@ export function traducirError(
     return 'El link de confirmación ya fue usado.'
   if (msg.includes('user already confirmed'))
     return 'Tu correo electrónico ya está confirmado. Iniciá sesión.'
+  if (msg.includes('invalid path specified in request url'))
+    return 'La URL de redirección no está permitida en Supabase Auth. Revisá Authentication > URL Configuration (Site URL y Redirect URLs).'
   if (msg.includes('does not exist') || msg.includes('not found'))
     return 'El recurso solicitado no existe.'
 
