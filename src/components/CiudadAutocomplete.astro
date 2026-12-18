@@ -106,8 +106,16 @@ const {
             : item.nombre
           li.appendChild(texto)
 
-          li.addEventListener('click', function () {
+          function elegir() {
             seleccionar(item)
+          }
+          // mousedown/pointerdown evita que el blur del input ocurra antes de seleccionar (mobile/desktop)
+          li.addEventListener('pointerdown', function (e) {
+            e.preventDefault()
+            elegir()
+          })
+          li.addEventListener('click', function () {
+            elegir()
           })
 
           lista.appendChild(li)

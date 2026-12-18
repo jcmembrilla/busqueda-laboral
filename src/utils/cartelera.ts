@@ -1,4 +1,5 @@
 import type { Curriculum } from './constants'
+import { CATEGORIAS } from './constants'
 import { escapeHtml, construirLinkWhatsApp, calcularIniciales } from './formatters'
 import { fotoConVersion } from './images'
 import { estiloEncuadre, normalizarEncuadre } from './encuadre-imagen'
@@ -7,42 +8,40 @@ const ICONO_WA = `<svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0
 
 const ICONO_PIN = `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>`
 
-const ICONO_MAIL = `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><polyline points="22,6 12,13 2,6"></polyline></svg>`
-
-// Header centrado compartido por la card real y la de ejemplo: foto centrada
-// arriba, nombre centrado debajo y chips de ciudad/email debajo. Así las
-// previews se ven iguales en todos los viewports.
-function headerCentradoFeed(avatar: string, nombreEsc: string, extra?: string): string {
-  return `
-    <div class="flex flex-col items-center text-center">
-      <div class="rounded-full p-0.5 shrink-0" style="border:2px solid var(--accent)">${avatar}</div>
-      <h3 class="mt-2 text-base font-bold truncate w-full" style="color: var(--primary)">${nombreEsc}</h3>
-      ${extra ? `<div class="mt-1 flex items-center justify-center gap-1.5 flex-wrap">${extra}</div>` : ''}
-    </div>`
+function etiquetaRubro(rubros: Curriculum['rubros']): string {
+  if (!rubros || rubros.length === 0) return ''
+  return rubros
+    .map((r) => CATEGORIAS.find((cat) => cat.value === r)?.label || 'Otros')
+    .filter(Boolean)
+    .slice(0, 2)
+    .join(' · ')
 }
 
-function chipFeed(icono: string, valor: string): string {
-  return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-medium max-w-full" style="background:var(--surface);color:var(--secondary)">${icono}<span class="truncate min-w-0">${escapeHtml(valor)}</span></span>`
+function tagsDesdeTexto(texto: string, max = 4): string[] {
+  if (!texto) return []
+  return texto
+    .split(/[,;\n·|]/)
+    .map((t) => t.trim())
+    .filter((t) => t.length > 1 && t.length < 28)
+    .slice(0, max)
 }
 
-function chipsFeed(ciudad?: string, email?: string): string {
-  const chips: string[] = []
-  if (ciudad) chips.push(chipFeed(ICONO_PIN, ciudad))
-  if (email) chips.push(chipFeed(ICONO_MAIL, email))
-  if (chips.length === 0) return ''
-  return `<div class="mt-2.5 flex flex-wrap justify-center gap-1.5">${chips.join('')}</div>`
+function avatar( cur: Curriculum, nombreEsc: string): string {
+  const fotoValida =
+    typeof cur.foto === 'string' &&
+    (cur.foto.startsWith('https://') || cur.foto.startsWith('data:image/'))
+  if (fotoValida) {
+    return `<img src="${escapeHtml(fotoConVersion(cur.foto as string, cur.updatedAt))}" alt="Foto de ${nombreEsc}" loading="lazy" decoding="async" width="72" height="72" class="w-[72px] h-[72px] rounded-full object-cover" style="${estiloEncuadre(normalizarEncuadre(cur.fotoPosX, cur.fotoPosY))}" />`
+  }
+  const iniciales = escapeHtml(calcularIniciales(cur.nombre))
+  return `<div class="w-[72px] h-[72px] rounded-full flex items-center justify-center text-xl font-extrabold" style="background:linear-gradient(135deg,var(--accent),var(--cv-modern-cyan,#06b6d4));color:var(--accent-contrast)">${iniciales}</div>`
 }
 
-function bloqueModernoFeed(label: string, valor: string): string {
-  if (!valor) return ''
-  return `<div class="mt-2 rounded-xl overflow-hidden" style="background:var(--surface)"><p class="px-3 py-1 text-[10px] uppercase font-bold tracking-wider truncate" style="color:var(--accent-text);background:var(--accent-soft)">${label}</p><p class="px-3 py-2 text-sm leading-relaxed line-clamp-3" style="color:var(--secondary)">${escapeHtml(valor)}</p></div>`
+function tagHtml(texto: string): string {
+  return `<span class="inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-semibold" style="background:var(--surface);color:var(--secondary);border:1px solid var(--border)">${escapeHtml(texto)}</span>`
 }
 
-// Card de ejemplo: una referencia amable de cómo podés armar tu CV, sin
-// necesidad de cuenta. Se renderiza siempre como primera card de la cartelera.
-// También lo usa /busqueda-laboral/ejemplo, que antes tenía su propia copia con
-// otros datos: el usuario comparaba "el ejemplo" con "mi CV" y veía dos CVs
-// distintos según por dónde entrara.
+// Card de ejemplo: referencia amable de cómo podés armar tu CV.
 export const CV_EJEMPLO: {
   nombre: string
   rubros: Curriculum['rubros']
@@ -66,77 +65,148 @@ export const CV_EJEMPLO: {
   email: 'juan.lopez@email.com',
 }
 
-export function crearCardCurriculum(cur: Curriculum, miUserId: string | null): HTMLDivElement {
-  const nombre = escapeHtml(cur.nombre)
-  // calcularIniciales sobre el nombre crudo, no sobre el escapado: antes se
-  // calculaba sobre `nombre` (ya escapado), así que un nombre con "&" sacaba
-  // iniciales basura tipo "J&".
-  const iniciales = calcularIniciales(cur.nombre)
+function renderCard(opts: {
+  id?: string
+  nombre: string
+  foto: string
+  iniciales: string
+  fotoPosX?: number
+  fotoPosY?: number
+  updatedAt?: number | string | null
+  rubro: string
+  ciudad: string
+  sobreMi: string
+  habilidades: string
+  disponibilidad: string
+  whatsapp?: string
+  href: string
+  ctaLabel: string
+  badge?: string
+  esEjemplo?: boolean
+  ctaId?: string
+}): string {
+  const fotoValida =
+    typeof opts.foto === 'string' && (opts.foto.startsWith('https://') || opts.foto.startsWith('data:image/'))
+  const avatarHtml = fotoValida
+    ? `<img src="${escapeHtml(opts.foto)}" alt="Foto de ${escapeHtml(opts.nombre)}" loading="lazy" decoding="async" width="72" height="72" class="w-[72px] h-[72px] rounded-full object-cover" style="${estiloEncuadre(normalizarEncuadre(opts.fotoPosX, opts.fotoPosY))}" />`
+    : `<div class="w-[72px] h-[72px] rounded-full flex items-center justify-center text-xl font-extrabold" style="background:linear-gradient(135deg,var(--accent),var(--cv-modern-cyan,#06b6d4));color:var(--accent-contrast)">${escapeHtml(opts.iniciales)}</div>`
 
+  const tags = tagsDesdeTexto(opts.habilidades, 3)
+  const tagsHtml = tags.length
+    ? `<div class="mt-4 flex flex-wrap justify-center gap-1.5">${tags.map(tagHtml).join('')}</div>`
+    : ''
+
+  const sobreMi = opts.sobreMi
+    ? `<p class="mt-3 text-sm leading-relaxed line-clamp-3" style="color:var(--secondary)">${escapeHtml(opts.sobreMi)}</p>`
+    : `<p class="mt-3 text-sm leading-relaxed" style="color:var(--tertiary)">Disponible para nuevas oportunidades.</p>`
+
+  const meta = [
+    opts.ciudad
+      ? `<span class="inline-flex items-center gap-1.5 text-xs" style="color:var(--tertiary)"><span style="color:var(--accent-text)">${ICONO_PIN}</span>${escapeHtml(opts.ciudad)}</span>`
+      : '',
+    opts.disponibilidad
+      ? `<span class="inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-semibold" style="background:var(--accent-soft);color:var(--accent-text)">${escapeHtml(opts.disponibilidad.length > 34 ? opts.disponibilidad.slice(0, 34) + '…' : opts.disponibilidad)}</span>`
+      : '',
+  ].filter(Boolean).join('')
+
+  const wa = opts.whatsapp
+    ? `<a href="${construirLinkWhatsApp(opts.whatsapp, opts.nombre)}" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold transition-all active:scale-[0.98] cursor-pointer touch-manipulation" style="background:#25d366;color:#ffffff">${ICONO_WA} WhatsApp</a>`
+    : ''
+
+  const badge = opts.badge
+    ? `<span class="inline-flex items-center text-[10px] font-bold px-2.5 py-1 rounded-full" style="background:var(--accent-soft);color:var(--accent-text);border:1px solid color-mix(in srgb,var(--accent) 18%,transparent)">${escapeHtml(opts.badge)}</span>`
+    : ''
+
+  const ejemploBadge = opts.esEjemplo
+    ? `<span class="inline-flex items-center text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-full" style="background:var(--accent-soft);color:var(--accent-text);border:1px solid var(--accent-border)">Ejemplo</span>`
+    : ''
+
+  return `
+    <div class="group relative overflow-hidden rounded-3xl h-full transition-transform duration-200 hover:-translate-y-1" style="background:radial-gradient(ellipse 80% 50% at 20% 0%, color-mix(in srgb,var(--accent) 10%,transparent), transparent 55%), var(--elevated);border:1px solid var(--border-strong);box-shadow:var(--card-shadow)">
+      <div style="height:4px;background:linear-gradient(90deg,var(--accent),var(--cv-modern-cyan,#06b6d4),var(--accent))"></div>
+      <div class="p-5 sm:p-6 flex flex-col items-center text-center h-full">
+        <div class="w-full flex items-start justify-between gap-2 mb-3 min-h-[28px]">
+          <div>${ejemploBadge}</div>
+          <div>${badge}</div>
+        </div>
+        <div class="rounded-full p-[3px]" style="background:linear-gradient(135deg,var(--accent),var(--cv-modern-cyan,#06b6d4));box-shadow:0 10px 28px -12px rgba(0,0,0,0.28)">
+          ${avatarHtml}
+        </div>
+        ${opts.rubro ? `<p class="mt-4 text-[10px] font-bold tracking-[0.16em] uppercase" style="color:var(--accent-text)">${escapeHtml(opts.rubro)}</p>` : ''}
+        <h3 class="mt-2 text-lg font-extrabold tracking-tight break-words w-full" style="color:var(--primary)">${escapeHtml(opts.nombre)}</h3>
+        ${meta ? `<div class="mt-2 flex flex-wrap items-center justify-center gap-2">${meta}</div>` : ''}
+        ${sobreMi}
+        ${tagsHtml}
+        <div class="mt-auto pt-5 w-full grid grid-cols-1 gap-2">
+          <a href="${escapeHtml(opts.href)}" ${opts.ctaId ? `id="${escapeHtml(opts.ctaId)}"` : ''} class="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold transition-all active:scale-[0.98] cursor-pointer touch-manipulation" style="background:var(--accent);color:var(--accent-contrast)">${escapeHtml(opts.ctaLabel)}</a>
+          ${wa}
+        </div>
+      </div>
+    </div>`
+}
+
+export function crearCardCurriculum(cur: Curriculum, miUserId: string | null): HTMLDivElement {
+  const nombre = cur.nombre || 'Sin nombre'
+  const iniciales = calcularIniciales(nombre)
+  const esMio = cur.userId === miUserId
   const fotoValida =
     typeof cur.foto === 'string' &&
     (cur.foto.startsWith('https://') || cur.foto.startsWith('data:image/'))
-  const avatar = fotoValida
-    ? `<img src="${escapeHtml(fotoConVersion(cur.foto as string, cur.updatedAt))}" alt="Foto de ${nombre}" loading="lazy" decoding="async" width="56" height="56" class="w-14 h-14 rounded-full object-cover" style="${estiloEncuadre(normalizarEncuadre(cur.fotoPosX, cur.fotoPosY))}" />`
-    : `<div class="w-14 h-14 rounded-full flex items-center justify-center text-base font-bold" style="background: var(--accent); color: var(--accent-contrast)">${escapeHtml(iniciales)}</div>`
-
-  const esMio = cur.userId === miUserId
-  const badgeMio = esMio
-    ? `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent-text)">Tu CV</span>`
-    : ''
-
-  const linkWa = cur.whatsapp
-    ? `<a href="${construirLinkWhatsApp(cur.whatsapp, cur.nombre)}" target="_blank" rel="noopener" class="mt-4 flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold transition-all active:scale-[0.98] cursor-pointer touch-manipulation" style="background: #25d366; color: #ffffff">${ICONO_WA} Contactar por WhatsApp</a>`
-    : ''
-
-  const linkVerCv = esMio
-    ? `<a href="/mi-cv" class="mt-3 flex items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold transition-opacity hover:opacity-80 cursor-pointer touch-manipulation" style="color: var(--accent-text)">Gestionar mi CV →</a>`
-    : `<a href="/cv/${cur.id}" class="mt-3 flex items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold transition-opacity hover:opacity-80 cursor-pointer touch-manipulation" style="color: var(--accent-text)">Ver CV completo →</a>`
 
   const card = document.createElement('div')
-  card.className = 'cv-card reveal'
+  card.className = 'reveal h-full'
   card.setAttribute('data-id', cur.id)
-  card.innerHTML = `
-    ${headerCentradoFeed(avatar, nombre, badgeMio)}
-    ${chipsFeed(cur.ciudad, cur.email)}
-    ${bloqueModernoFeed('Sobre mí', cur.sobreMi || '')}
-    ${bloqueModernoFeed('Habilidades', cur.habilidades || '')}
-    ${bloqueModernoFeed('Experiencia', cur.experiencia || '')}
-    ${bloqueModernoFeed('Disponibilidad', cur.disponibilidad || '')}
-    ${linkWa}
-    ${linkVerCv}
-  `
+  card.innerHTML = renderCard({
+    id: cur.id,
+    nombre,
+    foto: fotoValida ? fotoConVersion(cur.foto as string, cur.updatedAt) : '',
+    iniciales,
+    fotoPosX: cur.fotoPosX,
+    fotoPosY: cur.fotoPosY,
+    updatedAt: cur.updatedAt,
+    rubro: etiquetaRubro(cur.rubros),
+    ciudad: cur.ciudad || '',
+    sobreMi: cur.sobreMi || '',
+    habilidades: cur.habilidades || '',
+    disponibilidad: cur.disponibilidad || '',
+    whatsapp: cur.whatsapp || '',
+    href: esMio ? '/mi-cv' : `/cv/${cur.id}`,
+    ctaLabel: esMio ? 'Gestionar mi CV' : 'Ver perfil',
+    badge: esMio ? 'Tu CV' : '',
+  })
   return card
 }
 
 export function crearCardEjemplo(ctaId: string): HTMLDivElement {
   const card = document.createElement('div')
-  card.className = 'cv-card reveal'
+  card.className = 'reveal h-full'
   card.setAttribute('data-ejemplo', '1')
-  card.innerHTML = `
-    <div class="flex items-start justify-between gap-2 mb-3">
-      <span class="inline-flex items-center text-[10px] uppercase font-bold tracking-wider px-2 py-1 rounded-full" style="background: var(--accent-soft); color: var(--accent-text); border: 1px solid var(--accent-border)">Ejemplo</span>
-    </div>
-    ${headerCentradoFeed(
-      `<div class="w-14 h-14 rounded-full flex items-center justify-center text-2xl" style="background: var(--accent); color: var(--accent-contrast)">👨‍🍳</div>`,
-      escapeHtml(CV_EJEMPLO.nombre),
-    )}
-    ${chipsFeed(CV_EJEMPLO.ciudad, CV_EJEMPLO.email)}
-    ${bloqueModernoFeed('Sobre mí', CV_EJEMPLO.sobreMi)}
-    ${bloqueModernoFeed('Habilidades', CV_EJEMPLO.habilidades)}
-    ${bloqueModernoFeed('Experiencia', CV_EJEMPLO.experiencia)}
-    ${bloqueModernoFeed('Disponibilidad', CV_EJEMPLO.disponibilidad)}
-    <a
-      href="/cv/ejemplo"
-      class="mt-3 flex items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold transition-opacity hover:opacity-80 cursor-pointer touch-manipulation"
-      style="color: var(--accent-text)"
-    >Ver CV completo →</a>
-    <a
-      id="${ctaId}"
-      href="/login?registro=cv"
-      class="mt-2 flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold transition-all active:scale-[0.98] cursor-pointer touch-manipulation"
-      style="background: var(--accent); color: var(--accent-contrast)"
-    >Creá tu CV</a>
-  `
+  card.innerHTML = renderCard({
+    nombre: CV_EJEMPLO.nombre,
+    foto: '',
+    iniciales: 'JL',
+    rubro: 'Gastronomía',
+    ciudad: CV_EJEMPLO.ciudad,
+    sobreMi: CV_EJEMPLO.sobreMi,
+    habilidades: CV_EJEMPLO.habilidades,
+    disponibilidad: CV_EJEMPLO.disponibilidad,
+    whatsapp: '',
+    href: '/cv/ejemplo',
+    ctaLabel: 'Ver perfil de ejemplo',
+    esEjemplo: true,
+  })
+  // CTA extra para crear CV (mantiene el id esperado por index.astro)
+  const wrapper = card.querySelector('.grid')
+  if (wrapper) {
+    const a = document.createElement('a')
+    a.id = ctaId
+    a.href = '/login?registro=cv'
+    a.className = 'inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold transition-all active:scale-[0.98] cursor-pointer touch-manipulation'
+    a.style.background = 'var(--surface)'
+    a.style.color = 'var(--primary)'
+    a.style.border = '1px solid var(--border-strong)'
+    a.textContent = 'Crear mi CV'
+    wrapper.appendChild(a)
+  }
   return card
 }

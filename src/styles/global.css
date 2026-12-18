@@ -379,3 +379,11 @@ img.logo-img {
     animation: none;
   }
 }
+
+
+/* Mi CV: layout 2 columnas en desktop cuando editor y preview están visibles */
+@media (min-width: 1280px) {
+  #cv-editor-layout:has(#cv-preview:not(.hidden)):has(#form-cv:not(.hidden)) {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+}

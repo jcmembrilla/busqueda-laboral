@@ -11,7 +11,7 @@ import CiudadAutocomplete from '../components/CiudadAutocomplete.astro'
   title="Mi CV | Búsqueda Laboral"
   description="Creá y gestioná tu CV para que te encuentren comercios de tu localidad."
 >
-  <main class="max-w-2xl mx-auto px-4 sm:px-6 pt-8 pb-12 flex flex-col min-h-dvh justify-between">
+  <main class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 flex flex-col min-h-dvh justify-between">
     <div class="loading-screen" id="loading-screen">
       <div class="splash-content">
         <img src="/logo.webp" alt="Búsqueda Laboral" class="splash-logo" />
@@ -132,7 +132,8 @@ import CiudadAutocomplete from '../components/CiudadAutocomplete.astro'
             </button>
           </div>
 
-          <div id="cv-preview" class="hidden">
+          <div id="cv-editor-layout" class="grid grid-cols-1 gap-6 items-start">
+          <div id="cv-preview" class="hidden xl:order-2 xl:sticky xl:top-4">
             <div class="flex gap-2 mb-3" data-formato-control>
               <button
                 type="button"
@@ -296,7 +297,7 @@ import CiudadAutocomplete from '../components/CiudadAutocomplete.astro'
 
           <form
             id="form-cv"
-            class="hidden space-y-4 p-4 rounded-2xl"
+            class="hidden xl:order-1 space-y-4 p-4 sm:p-5 rounded-2xl"
             style="background: var(--surface)"
           >
             <div class="flex items-center justify-between gap-3">
@@ -327,6 +328,7 @@ import CiudadAutocomplete from '../components/CiudadAutocomplete.astro'
                 Datos básicos
               </p>
             </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label
                 for="cv-nombre"
@@ -369,6 +371,7 @@ import CiudadAutocomplete from '../components/CiudadAutocomplete.astro'
                 class="mt-1.5 hidden text-xs"
                 style="color:var(--alert-error-text)"
               ></p>
+            </div>
             </div>
 
             <div>
@@ -518,6 +521,7 @@ import CiudadAutocomplete from '../components/CiudadAutocomplete.astro'
                 Contacto
               </p>
             </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label
                 for="cv-whatsapp"
@@ -559,6 +563,7 @@ import CiudadAutocomplete from '../components/CiudadAutocomplete.astro'
                 class="w-full px-4 py-3 rounded-2xl text-sm focus:outline-none focus:border-accent transition-colors"
                 style="background: var(--surface); color: var(--primary); border: 1px solid var(--border-strong)"
               />
+            </div>
             </div>
 
             <div>
@@ -765,6 +770,7 @@ import CiudadAutocomplete from '../components/CiudadAutocomplete.astro'
               </button>
             </div>
           </form>
+          </div>
         </div>
       </div>
 

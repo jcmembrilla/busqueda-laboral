@@ -33,7 +33,7 @@ export function normalizarRubros(value: unknown): NonNullable<Curriculum['rubros
 export function mapRowToCurriculum(row: CurriculumRow): Curriculum {
   const rubros = normalizarRubros(row.rubro)
   if (row.rubro && rubros.length === 0) {
-    console.warn(`Rubro inv?lido para el curriculum ${row.id}: "${row.rubro}". Ignorando rubro.`)
+    console.warn(`Rubro inválido para el curriculum ${row.id}: "${row.rubro}". Ignorando rubro.`)
   }
 
   const encuadre = normalizarEncuadre(row.foto_pos_x, row.foto_pos_y)
@@ -202,20 +202,20 @@ export type ResultadoCurriculum =
 
 function validarDatos(datos: DatosCurriculum): string | null {
   if (!datos.nombre.trim()) {
-    return 'Escrib? tu nombre completo.'
+    return 'Escribí tu nombre completo.'
   }
   if (!datos.ciudad.trim()) {
-    return 'Escrib? tu ciudad o localidad.'
+    return 'Escribí tu ciudad o localidad.'
   }
-  // El WhatsApp es obligatorio: es el ?nico canal de contacto que el comercio
-  // tiene para avisarle a la persona, y sin ?l el CV es in?til.
+  // El WhatsApp es obligatorio: es el único canal de contacto que el comercio
+  // tiene para avisarle a la persona, y sin él el CV es inútil.
   if (!datos.whatsapp.trim()) {
-    return 'Escrib? tu WhatsApp de contacto.'
+    return 'Escribí tu WhatsApp de contacto.'
   }
   const rubros = normalizarRubros(datos.rubros)
   const enviados = (datos.rubros ?? []).filter((r) => r.trim().length > 0)
   if (enviados.length > 0 && rubros.length !== enviados.length) {
-    return 'Alguno de los rubros seleccionados no es v?lido.'
+    return 'Alguno de los rubros seleccionados no es válido.'
   }
   return null
 }

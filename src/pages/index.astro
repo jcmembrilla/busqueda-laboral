@@ -16,98 +16,115 @@ import { CATEGORIAS } from '../utils/constants'
     <div class="w-full">
       <Header showLocalidad={false} showBrand={false} />
 
-      <section class="hero-home relative mx-auto mb-8 flex w-full max-w-lg flex-col items-center justify-center overflow-hidden px-2 pt-2 pb-4 text-center sm:mb-10 sm:pt-6">
+            <section class="hero-home relative mx-auto mb-8 w-full overflow-hidden px-2 pt-4 pb-6 sm:mb-10 sm:pt-8 lg:pt-10">
         <div class="hero-blob hero-blob-a" aria-hidden="true"></div>
         <div class="hero-blob hero-blob-b" aria-hidden="true"></div>
 
-        <div class="hero-fade relative z-10 flex flex-col items-center" style="animation-delay: 40ms">
-          <div class="hero-logo-wrap relative mb-5">
-            <div class="hero-logo-glow" aria-hidden="true"></div>
-            <img
-              src="/logo.webp"
-              alt="B?squeda Laboral"
-              class="hero-logo relative z-10 h-24 w-24 rounded-3xl object-contain sm:h-28 sm:w-28"
-              width="112"
-              height="112"
-              decoding="async"
-              fetchpriority="high"
-            />
+        <div class="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8">
+          <div class="hero-fade relative z-10 flex flex-col items-center text-center lg:items-start lg:text-left" style="animation-delay: 40ms">
+            <div class="hero-logo-wrap relative mb-5 lg:hidden">
+              <div class="hero-logo-glow" aria-hidden="true"></div>
+              <img src="/logo.webp" alt="Búsqueda Laboral" class="hero-logo relative z-10 h-24 w-24 rounded-3xl object-contain sm:h-28 sm:w-28" width="112" height="112" decoding="async" fetchpriority="high" />
+            </div>
+
+            <p class="mb-3 inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.22em] uppercase" style="color: var(--accent-text)">
+              <span class="inline-block h-px w-5" style="background: var(--accent)" aria-hidden="true"></span>
+              Tu perfil profesional
+            </p>
+            <h1 class="max-w-[340px] text-[2.1rem] leading-[1.08] font-extrabold tracking-tight text-balance sm:max-w-[560px] sm:text-5xl lg:text-6xl" style="color: var(--primary)">
+              Mostrá tu perfil.
+              <span class="block" style="color: var(--accent-text)">Conseguí trabajo.</span>
+            </h1>
+            <p class="mt-5 max-w-[360px] text-sm leading-relaxed sm:max-w-[480px] sm:text-base" style="color: var(--secondary)">
+              Creá un CV moderno en minutos, compartilo por link y dejalo siempre online. Simple, claro y listo para compartir.
+            </p>
+
+            <div class="mt-8 flex w-full max-w-[360px] flex-col gap-3 sm:max-w-none sm:flex-row sm:items-center lg:items-start">
+              <a id="cta-publicar-cv" href="/login?registro=cv" class="inline-flex min-h-[52px] w-full sm:w-auto items-center justify-center gap-2 rounded-2xl px-7 py-3.5 text-sm font-bold transition-all active:scale-[0.98] touch-manipulation" style="background: var(--accent); color: var(--accent-contrast); box-shadow: 0 8px 24px rgba(124,58,237,0.22)">
+                Crear mi CV gratis
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0-5 5m5-5H6" /></svg>
+              </a>
+              <a href="#cartelera" class="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-2xl px-5 py-3 text-sm font-semibold transition-colors" style="color: var(--secondary); background: var(--surface); border: 1px solid var(--border-strong)">
+                Ver perfiles
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+              </a>
+            </div>
+
+            <div class="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-sm" style="color:var(--tertiary)">
+              <span class="inline-flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full" style="background:var(--accent)"></span>Gratis</span>
+              <span class="inline-flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full" style="background:var(--accent)"></span>Sin apps</span>
+              <span class="inline-flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full" style="background:var(--accent)"></span>Listo para compartir</span>
+            </div>
           </div>
 
-          <p class="mb-2 text-[11px] font-bold tracking-[0.28em] uppercase" style="color: var(--accent-text)">
-            B?squeda Laboral
-          </p>
-          <h1 class="max-w-[320px] text-[2rem] leading-[1.1] font-extrabold tracking-tight text-balance sm:max-w-[420px] sm:text-5xl" style="color: var(--primary)">
-            Tu CV, <span style="color: var(--accent-text)">siempre online.</span>
-          </h1>
-          <p class="mt-4 max-w-[300px] text-sm leading-relaxed sm:max-w-[360px] sm:text-base" style="color: var(--secondary)">
-            Crealo en minutos. Compartilo o imprimilo cuando quieras.
-          </p>
+          <div class="hero-fade relative z-10 hidden lg:flex justify-center lg:justify-end" style="animation-delay: 160ms">
+            <div class="relative w-full max-w-[440px]">
+              <div class="absolute -inset-4 rounded-[2rem] border" style="border-color: color-mix(in srgb,var(--accent) 18%,transparent); background: color-mix(in srgb,var(--accent) 4%,transparent)" aria-hidden="true"></div>
+              <div class="absolute -top-6 -right-4 h-24 w-24 rounded-full" style="background: color-mix(in srgb,var(--cv-modern-cyan,#06b6d4) 10%,transparent); border:1px solid color-mix(in srgb,var(--cv-modern-cyan,#06b6d4) 20%,transparent)" aria-hidden="true"></div>
+              <div class="relative overflow-hidden rounded-[1.75rem]" style="background:var(--elevated);border:1px solid var(--border-strong);box-shadow:0 20px 50px -20px rgba(0,0,0,0.25)">
+                <div style="height:5px;background:linear-gradient(90deg,var(--accent),var(--cv-modern-cyan,#06b6d4),var(--accent))"></div>
+                <div class="p-7" style="background:radial-gradient(ellipse 70% 60% at 20% 0%, color-mix(in srgb,var(--accent) 14%,transparent), transparent 60%), linear-gradient(180deg,var(--accent-soft),transparent 75%)">
+                  <div class="flex items-start gap-5">
+                    <div class="rounded-full p-[3px] shrink-0" style="background:linear-gradient(135deg,var(--accent),var(--cv-modern-cyan,#06b6d4))">
+                      <div class="h-20 w-20 rounded-full flex items-center justify-center text-2xl font-extrabold" style="background:linear-gradient(135deg,var(--accent),var(--cv-modern-cyan,#06b6d4));color:var(--accent-contrast)">JL</div>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="text-[10px] font-bold tracking-[0.18em] uppercase" style="color:var(--accent-text)">Perfil profesional</p>
+                      <p class="mt-2 text-2xl font-extrabold tracking-tight" style="color:var(--primary)">Juan López</p>
+                      <p class="mt-1 text-sm" style="color:var(--secondary)">Gastronomía · Córdoba</p>
+                    </div>
+                  </div>
+                  <div class="mt-5 flex flex-wrap gap-2">
+                    <span class="rounded-full px-3 py-1 text-[10px] font-semibold" style="background:var(--accent-soft);color:var(--accent-text)">Disponibilidad inmediata</span>
+                    <span class="rounded-full px-3 py-1 text-[10px] font-semibold" style="background:var(--surface);color:var(--secondary);border:1px solid var(--border)">Experiencia</span>
+                  </div>
+                  <div class="mt-5 space-y-3">
+                    <div class="rounded-2xl p-4" style="background:color-mix(in srgb,var(--surface) 80%,transparent);border:1px solid var(--border)">
+                      <p class="text-[10px] font-bold uppercase tracking-wider" style="color:var(--accent-text)">Sobre mí</p>
+                      <p class="mt-2 text-sm leading-relaxed" style="color:var(--secondary)">Perfil claro, moderno y listo para compartir por WhatsApp o link.</p>
+                    </div>
+                    <div class="rounded-xl px-4 py-3 text-center text-sm font-bold" style="background:#25d366;color:#fff">Contactar por WhatsApp</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div class="hero-fade relative z-10 mt-8 flex w-full max-w-[320px] flex-col gap-3" style="animation-delay: 140ms">
-          <a
-            id="cta-publicar-cv"
-            href="/login?registro=cv"
-            class="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-bold transition-all active:scale-[0.98] touch-manipulation"
-            style="background: var(--accent); color: var(--accent-contrast); box-shadow: 0 8px 24px rgba(124,58,237,0.22)"
-          >
-            Crear mi CV gratis
-            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0-5 5m5-5H6" />
-            </svg>
-          </a>
-          <a
-            href="#cartelera"
-            class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition-colors"
-            style="color: var(--secondary)"
-          >
-            Ver CVs de mi zona
-            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-            </svg>
-          </a>
-        </div>
-
-        <div class="hero-fade relative z-10 mt-10 grid w-full max-w-lg grid-cols-3 gap-2 sm:gap-3" style="animation-delay: 240ms">
-          <div class="rounded-2xl px-3 py-4 text-center" style="background: var(--elevated-60); border: 1px solid var(--border)">
-            <div class="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-xl" style="background: var(--accent-soft); color: var(--accent-text)">
-              <svg class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <circle cx="12" cy="12" r="8"/><path stroke-linecap="round" d="M3 12h18M12 4a12 12 0 0 1 0 16M12 4a12 12 0 0 0 0 16"/>
-              </svg>
+        <div class="hero-fade relative z-10 mt-10 grid w-full grid-cols-1 sm:grid-cols-3 gap-3" style="animation-delay: 240ms">
+          <div class="rounded-2xl px-4 py-4 text-left sm:text-center flex sm:flex-col items-center gap-3 sm:gap-0" style="background: var(--elevated-60); border: 1px solid var(--border)">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:mx-auto sm:mb-3" style="background: var(--accent-soft); color: var(--accent-text)">
+              <svg class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path stroke-linecap="round" d="M3 12h18M12 4a12 12 0 0 1 0 16M12 4a12 12 0 0 0 0 16"/></svg>
             </div>
-            <p class="text-[11px] font-bold leading-tight sm:text-xs" style="color: var(--primary)">Siempre online</p>
-            <p class="mt-1 text-[10px] leading-snug sm:text-[11px]" style="color: var(--tertiary)">Tu CV listo para compartir</p>
+            <div><p class="text-sm font-bold" style="color: var(--primary)">Siempre online</p><p class="mt-0.5 text-xs leading-snug" style="color: var(--tertiary)">Tu CV listo para compartir en cualquier momento.</p></div>
           </div>
-          <div class="rounded-2xl px-3 py-4 text-center" style="background: var(--elevated-60); border: 1px solid var(--border)">
-            <div class="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-xl" style="background: var(--accent-soft); color: var(--accent-text)">
-              <svg class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
-              </svg>
+          <div class="rounded-2xl px-4 py-4 text-left sm:text-center flex sm:flex-col items-center gap-3 sm:gap-0" style="background: var(--elevated-60); border: 1px solid var(--border)">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:mx-auto sm:mb-3" style="background: var(--accent-soft); color: var(--accent-text)">
+              <svg class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
             </div>
-            <p class="text-[11px] font-bold leading-tight sm:text-xs" style="color: var(--primary)">F?cil de editar</p>
-            <p class="mt-1 text-[10px] leading-snug sm:text-[11px]" style="color: var(--tertiary)">Actualizalo cuando quieras</p>
+            <div><p class="text-sm font-bold" style="color: var(--primary)">Fácil de editar</p><p class="mt-0.5 text-xs leading-snug" style="color: var(--tertiary)">Actualizalo cuando quieras, sin empezar de cero.</p></div>
           </div>
-          <div class="rounded-2xl px-3 py-4 text-center" style="background: var(--elevated-60); border: 1px solid var(--border)">
-            <div class="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-xl" style="background: var(--accent-soft); color: var(--accent-text)">
-              <svg class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/>
-              </svg>
+          <div class="rounded-2xl px-4 py-4 text-left sm:text-center flex sm:flex-col items-center gap-3 sm:gap-0" style="background: var(--elevated-60); border: 1px solid var(--border)">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:mx-auto sm:mb-3" style="background: var(--accent-soft); color: var(--accent-text)">
+              <svg class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
             </div>
-            <p class="text-[11px] font-bold leading-tight sm:text-xs" style="color: var(--primary)">Vos decid?s</p>
-            <p class="mt-1 text-[10px] leading-snug sm:text-[11px]" style="color: var(--tertiary)">P?blico u oculto</p>
+            <div><p class="text-sm font-bold" style="color: var(--primary)">Vos decidís</p><p class="mt-0.5 text-xs leading-snug" style="color: var(--tertiary)">Mostralo en la cartelera o compartilo en privado.</p></div>
           </div>
         </div>
       </section>
 
-      <div id="cartelera" class="max-w-lg mx-auto mb-4 flex items-end justify-between gap-3 scroll-mt-4">
+      <div id="cartelera" class="max-w-7xl mx-auto mb-5 flex items-end justify-between gap-3 scroll-mt-4">
         <div>
-          <p class="text-[11px] font-bold tracking-[0.2em] uppercase" style="color: var(--accent-text)">Cartelera</p>
-          <h2 class="text-lg font-bold tracking-tight" style="color: var(--primary)">Personas buscando trabajo</h2>
+          <p class="inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.2em] uppercase" style="color: var(--accent-text)">
+            <span class="inline-block h-px w-5" style="background: var(--accent)" aria-hidden="true"></span>
+            Cartelera
+          </p>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight" style="color: var(--primary)">Personas buscando trabajo</h2>
+          <p class="mt-2 text-sm" style="color: var(--secondary)">Perfiles reales de tu zona, listos para contactar.</p>
         </div>
       </div>
 
-      <div class="mb-6 flex gap-2 w-full max-w-lg mx-auto">
+      <div class="mb-6 flex gap-2 w-full max-w-7xl mx-auto">
         <div class="relative w-[55%]">
           <button
             id="selector-ciudad-cartelera"
@@ -163,14 +180,14 @@ import { CATEGORIAS } from '../utils/constants'
 
       <div
         id="panel-ciudad-cartelera"
-        class="hidden max-w-lg mx-auto mb-6 p-4 rounded-2xl border"
+        class="hidden max-w-7xl mx-auto mb-6 p-4 rounded-2xl border"
         style="background: var(--elevated); border-color: var(--border-strong)"
       >
         <div class="flex gap-2">
           <input
             id="buscar-ciudad-cartelera"
             type="text"
-            placeholder="🔍 Buscar localidad..."
+            placeholder="ðŸ” Buscar localidad..."
             class="w-full px-4 py-2.5 min-h-[44px] rounded-xl text-sm focus:outline-none"
             style="background: var(--surface); color: var(--primary); border: 1px solid var(--border-strong)"
           />
@@ -195,52 +212,38 @@ import { CATEGORIAS } from '../utils/constants'
 
       <div
         id="contenedor-cartelera"
-        class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-lg mx-auto"
+        class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 max-w-7xl mx-auto"
       ></div>
 
       <div
         id="skeleton-cartelera"
-        class="hidden grid grid-cols-1 md:grid-cols-2 gap-5 max-w-lg mx-auto"
+        class="hidden grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 max-w-7xl mx-auto"
       >
-        <div class="cv-card skeleton-shimmer">
-          <div
-            class="h-14 w-14 rounded-full mb-3 mx-auto"
-            style="background: var(--border-strongest)"
-          ></div>
-          <div
-            class="h-5 w-2/3 rounded mb-2 mx-auto"
-            style="background: var(--border-strongest)"
-          ></div>
-          <div
-            class="h-4 w-1/3 rounded mb-5 mx-auto"
-            style="background: var(--border-strongest)"
-          ></div>
-          <div class="h-12 w-full rounded-xl" style="background: var(--border-strongest)"></div>
+        <div class="rounded-3xl p-6 skeleton-shimmer" style="background:var(--elevated);border:1px solid var(--border-strong)">
+          <div class="h-[72px] w-[72px] rounded-full mb-4 mx-auto" style="background: var(--border-strongest)"></div>
+          <div class="h-3 w-20 rounded mb-3 mx-auto" style="background: var(--border-strongest)"></div>
+          <div class="h-5 w-2/3 rounded mb-2 mx-auto" style="background: var(--border-strongest)"></div>
+          <div class="h-4 w-1/2 rounded mb-4 mx-auto" style="background: var(--border-strongest)"></div>
+          <div class="h-12 w-full rounded-xl mb-2" style="background: var(--border-strongest)"></div>
+          <div class="h-10 w-full rounded-xl" style="background: var(--border-strongest)"></div>
         </div>
-        <div class="cv-card skeleton-shimmer">
-          <div
-            class="h-14 w-14 rounded-full mb-3 mx-auto"
-            style="background: var(--border-strongest)"
-          ></div>
-          <div
-            class="h-5 w-2/3 rounded mb-2 mx-auto"
-            style="background: var(--border-strongest)"
-          ></div>
-          <div
-            class="h-4 w-1/3 rounded mb-5 mx-auto"
-            style="background: var(--border-strongest)"
-          ></div>
-          <div class="h-12 w-full rounded-xl" style="background: var(--border-strongest)"></div>
+        <div class="rounded-3xl p-6 skeleton-shimmer" style="background:var(--elevated);border:1px solid var(--border-strong)">
+          <div class="h-[72px] w-[72px] rounded-full mb-4 mx-auto" style="background: var(--border-strongest)"></div>
+          <div class="h-3 w-20 rounded mb-3 mx-auto" style="background: var(--border-strongest)"></div>
+          <div class="h-5 w-2/3 rounded mb-2 mx-auto" style="background: var(--border-strongest)"></div>
+          <div class="h-4 w-1/2 rounded mb-4 mx-auto" style="background: var(--border-strongest)"></div>
+          <div class="h-12 w-full rounded-xl mb-2" style="background: var(--border-strongest)"></div>
+          <div class="h-10 w-full rounded-xl" style="background: var(--border-strongest)"></div>
         </div>
       </div>
 
       <div
         id="vacio-cartelera"
-        class="hidden mt-4 max-w-lg mx-auto text-center py-12 px-6 rounded-3xl border"
+        class="hidden mt-4 max-w-7xl mx-auto text-center py-12 px-6 rounded-3xl border"
         style="background: var(--elevated-40); border-color: var(--border-strongest)"
       >
         <span class="text-4xl block mb-3" aria-hidden="true">
-          🧑‍💼
+          👨‍💼
         </span>
         <p id="vacio-cartelera-titulo" class="font-bold mb-2" style="color: var(--primary)"></p>
         <p class="text-sm mb-2" style="color: var(--secondary)">
@@ -694,7 +697,7 @@ import { CATEGORIAS } from '../utils/constants'
   }
 
   obtenerCurriculumPropio().then((cur) => {
-    if (cur && cta.textContent === 'Ingres? para publicar tu CV') {
+    if (cur && cta.textContent === 'Ingresá para publicar tu CV') {
       cta.href = '/mi-cv'
       cta.textContent = 'Ir a mi CV'
     }
@@ -733,7 +736,7 @@ import { CATEGORIAS } from '../utils/constants'
         recargarConFiltros()
       }
     } catch {
-      // Sin detecci?n autom?tica: queda en todas las localidades.
+      // Sin detección automática: queda en todas las localidades.
     }
   }
 
