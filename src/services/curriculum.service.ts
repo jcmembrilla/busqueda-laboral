@@ -5,7 +5,7 @@ import type { CurriculumRow } from '../utils/database.types'
 import { eliminarObjetoStorage } from '../utils/images'
 import { normalizarEncuadre } from '../utils/encuadre-imagen'
 import { traducirError } from './error.service'
-import { normalizarCiudad } from '../utils/formatters'
+import { extraerBaseCiudad, normalizarCiudad } from '../utils/formatters'
 
 function esCategoriaRubro(value: unknown): value is NonNullable<Curriculum['rubros']>[number] {
   return typeof value === 'string' && CATEGORIAS.some((category) => category.value === value)
@@ -79,6 +79,49 @@ export type FiltrosCurriculums = {
 }
 
 // Cartelera pública: CVs activos, ordenados por fecha, filtro por rubro/ciudad.
+async function resolverVariantesCiudad(ciudadFiltro: string): Promise<string[]> {
+  const full = ciudadFiltro.trim()
+  const base = extraerBaseCiudad(full)
+  const variantes = new Set<string>([full])
+  if (base) variantes.add(base)
+
+  // Buscar variantes reales guardadas en CVs activos (cubre "Base" vs "Base (Provincia)").
+  try {
+    let q = supabase
+      .from('curriculums')
+      .select('ciudad')
+      .eq('activo', true)
+      .not('ciudad', 'eq', '')
+      .limit(100)
+    // Si se eligió una provincia específica, no expandir a otras provincias.
+    if (base && base !== full) {
+      q = q.in('ciudad', [full, base])
+    } else {
+      q = q.ilike('ciudad', `${base || full}%`)
+    }
+    const { data } = await q
+    for (const row of data || []) {
+      const c = typeof row.ciudad === 'string' ? row.ciudad.trim() : ''
+      if (!c) continue
+      if (base && base !== full) {
+        // Provincia especificada: solo misma ciudad (exacta o sin provincia).
+        if (normalizarCiudad(c) === normalizarCiudad(full) || normalizarCiudad(extraerBaseCiudad(c)) === normalizarCiudad(base) && normalizarCiudad(c) === normalizarCiudad(base)) {
+          variantes.add(c)
+        }
+      } else {
+        // Sin provincia: cualquier variante con el mismo nombre base.
+        if (normalizarCiudad(extraerBaseCiudad(c)) === normalizarCiudad(base || full)) {
+          variantes.add(c)
+        }
+      }
+    }
+  } catch {
+    // fallback a variantes básicas
+  }
+
+  return Array.from(variantes).filter(Boolean)
+}
+
 export async function obtenerCurriculumsActivos(
   opciones?: FiltrosCurriculums,
 ): Promise<ResultadoCurriculums> {
@@ -102,8 +145,14 @@ export async function obtenerCurriculumsActivos(
     .range(desde, hasta)
   // Excluir los que no(locaron ciudad solo tiene sentido sin filtro: con el
   // filtro puesto, la condición es redundante y solo agrega trabajo al planner.
-  if (ciudad) q = q.eq('ciudad', ciudad)
-  else q = q.not('ciudad', 'eq', '')
+  const ciudadFiltro = typeof ciudad === 'string' ? ciudad.trim() : ''
+  if (ciudadFiltro) {
+    const variantes = await resolverVariantesCiudad(ciudadFiltro)
+    if (variantes.length === 1) q = q.eq('ciudad', variantes[0])
+    else q = q.in('ciudad', variantes)
+  } else {
+    q = q.not('ciudad', 'eq', '')
+  }
   const rubroFiltro = typeof rubro === 'string' ? rubro.trim() : ''
   if (rubroFiltro && esCategoriaRubro(rubroFiltro)) {
     q = q.or(`rubro.eq.${rubroFiltro},rubro.like.${rubroFiltro},%,rubro.like.%,${rubroFiltro},%,rubro.like.%,${rubroFiltro}`)

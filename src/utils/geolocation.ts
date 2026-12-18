@@ -1,4 +1,4 @@
-import { normalizarCiudad } from './formatters'
+﻿import { extraerBaseCiudad, mismaCiudad, normalizarCiudad } from './formatters'
 
 async function obtenerCiudadPorCoordenadas(lat: number, lng: number): Promise<string | null> {
   try {
@@ -12,45 +12,58 @@ async function obtenerCiudadPorCoordenadas(lat: number, lng: number): Promise<st
   }
 }
 
-function mismaCiudad(a: string, b: string): boolean {
-  return normalizarCiudad(a) === normalizarCiudad(b)
+async function obtenerCiudadesActivas(): Promise<string[]> {
+  try {
+    const res = await fetch('/api/ciudades')
+    if (!res.ok) return []
+    const ciudades = (await res.json()) as unknown
+    if (!Array.isArray(ciudades)) return []
+    return (ciudades as unknown[]).filter(
+      (c): c is string => typeof c === 'string' && c.trim().length > 0,
+    )
+  } catch {
+    return []
+  }
+}
+
+function elegirCiudadActiva(ciudadesActivas: string[], ciudad: string): string | null {
+  if (ciudadesActivas.length === 0) return null
+  const exacta = ciudadesActivas.find((c) => normalizarCiudad(c) === normalizarCiudad(ciudad))
+  if (exacta) return exacta
+  const base = normalizarCiudad(extraerBaseCiudad(ciudad))
+  const porBase = ciudadesActivas.find((c) => normalizarCiudad(extraerBaseCiudad(c)) === base)
+  return porBase ?? null
 }
 
 async function resolverCiudadDetectada(ciudad: string): Promise<string> {
   const ciudadNorm = normalizarCiudad(ciudad)
+  const base = extraerBaseCiudad(ciudadNorm)
 
   // 1) Si ya hay CVs en esa ciudad, usar el nombre exacto guardado (mejor match para el filtro).
-  try {
-    const res = await fetch('/api/ciudades')
-    if (res.ok) {
-      const ciudades = (await res.json()) as unknown
-      if (Array.isArray(ciudades)) {
-        const matchActivo = (ciudades as string[]).find(
-          (c) => typeof c === 'string' && mismaCiudad(c, ciudad),
-        )
-        if (matchActivo) return matchActivo
-      }
-    }
-  } catch {
-    // seguimos con fallback
-  }
+  const activas = await obtenerCiudadesActivas()
+  const matchActivo = elegirCiudadActiva(activas, ciudad)
+  if (matchActivo) return matchActivo
 
   // 2) Buscar nombre canónico en el catálogo de localidades (formato "Nombre (Provincia)").
   try {
-    const res = await fetch(`/api/ciudades?q=${encodeURIComponent(ciudad)}`)
+    const res = await fetch(`/api/ciudades?q=${encodeURIComponent(base || ciudadNorm)}`)
     if (res.ok) {
       const data = (await res.json()) as Array<{ nombre?: string; provincia?: string }>
       if (Array.isArray(data)) {
         const match = data.find(
           (item) => typeof item?.nombre === 'string' && mismaCiudad(item.nombre, ciudadNorm),
         )
-        if (match?.nombre) {
-          return match.provincia ? `${match.nombre} (${match.provincia})` : match.nombre
-        }
-        // Si no hay match exacto por nombre, usar el primer resultado razonable.
-        const primero = data[0]
-        if (primero?.nombre && mismaCiudad(primero.nombre, ciudadNorm)) {
-          return primero.provincia ? `${primero.nombre} (${primero.provincia})` : primero.nombre
+        const elegido =
+          match ??
+          data.find(
+            (item) => typeof item?.nombre === 'string' && mismaCiudad(item.nombre, base),
+          )
+        if (elegido?.nombre) {
+          const canonical = elegido.provincia
+            ? `${elegido.nombre} (${elegido.provincia})`
+            : elegido.nombre
+          // Si existe una variante activa con mismo nombre base, preferirla (matchea el filtro exacto).
+          return elegirCiudadActiva(activas, canonical) ?? canonical
         }
       }
     }
@@ -71,13 +84,10 @@ export async function detectarLocalidad(ciudadesValidas: string[]): Promise<stri
   const ciudad = await obtenerCiudadPorCoordenadas(coords.latitude, coords.longitude)
   if (!ciudad) return null
 
-  const ciudadNorm = normalizarCiudad(ciudad)
-  const matchDb = ciudadesValidas.find((c) => normalizarCiudad(c) === ciudadNorm)
+  const matchDb = elegirCiudadActiva(ciudadesValidas, ciudad)
   if (matchDb) return matchDb
 
-  console.warn(
-    `[geolocation] Ciudad "${ciudad}" (normalizada: "${ciudadNorm}") no coincide con ninguna ciudad activa`,
-  )
+  console.warn(`[geolocation] Ciudad "${ciudad}" no coincide con ninguna ciudad activa`)
   return null
 }
 

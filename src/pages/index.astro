@@ -187,7 +187,7 @@ import { CATEGORIAS } from '../utils/constants'
           <input
             id="buscar-ciudad-cartelera"
             type="text"
-            placeholder="ðŸ” Buscar localidad..."
+            placeholder="Buscar localidad..."
             class="w-full px-4 py-2.5 min-h-[44px] rounded-xl text-sm focus:outline-none"
             style="background: var(--surface); color: var(--primary); border: 1px solid var(--border-strong)"
           />
@@ -617,6 +617,20 @@ import { CATEGORIAS } from '../utils/constants'
         listaCiudad.innerHTML = ''
       }
     }, 300)
+  })
+
+  buscarCiudad?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return
+    e.preventDefault()
+    const primera = listaCiudad.querySelector('button') as HTMLButtonElement | null
+    if (primera) {
+      primera.click()
+      return
+    }
+    const valor = buscarCiudad.value.trim()
+    if (valor.length >= 2) {
+      seleccionarCiudad(valor)
+    }
   })
 
   btnDetect?.addEventListener('click', async () => {

@@ -39,3 +39,19 @@ export function normalizarCiudad(ciudad: string): string {
     .replace(/\s+/g, ' ')
     .replace(/\b\w/g, (c) => c.toUpperCase())
 }
+
+/** Extrae el nombre base de una ciudad ("Morteros (Córdoba)" -> "Morteros"). */
+export function extraerBaseCiudad(ciudad: string): string {
+  const limpia = ciudad.trim().replace(/\s+/g, ' ')
+  const sinProvincia = limpia.replace(/\s*\([^)]*\)\s*$/, '').trim()
+  return sinProvincia || limpia
+}
+
+export function mismaCiudad(a: string, b: string): boolean {
+  const na = normalizarCiudad(a)
+  const nb = normalizarCiudad(b)
+  if (na === nb) return true
+  const ba = normalizarCiudad(extraerBaseCiudad(a))
+  const bb = normalizarCiudad(extraerBaseCiudad(b))
+  return ba.length >= 2 && ba === bb
+}
