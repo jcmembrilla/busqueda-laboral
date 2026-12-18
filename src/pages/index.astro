@@ -360,7 +360,7 @@ import { CATEGORIAS } from '../utils/constants'
     obtenerCurriculumPropio,
   } from '../services/curriculum.service'
   import type { Curriculum } from '../utils/constants'
-  import { obtenerUltimaCiudad, guardarUltimaCiudad, obtenerGeoIntentada, marcarGeoIntentada } from '../utils/storage'
+  import { obtenerUltimaCiudad, guardarUltimaCiudad } from '../utils/storage'
   import { crearCardCurriculum, crearCardEjemplo } from '../utils/cartelera'
   import { detectarLocalidadDesdeApi } from '../utils/geolocation'
   import { obtenerSesionActiva } from '../services/auth.service'
@@ -572,6 +572,7 @@ import { CATEGORIAS } from '../utils/constants'
     if (!panelCiudad) return
     if (panelCiudad.classList.contains('hidden')) {
       abrirPanelCiudad()
+      cargarCiudadesIniciales()
     } else {
       cerrarPanelCiudad()
     }
@@ -589,33 +590,84 @@ import { CATEGORIAS } from '../utils/constants'
   })
 
   let timeoutCiudad: number | null = null
+  let busquedaCiudadSeq = 0
+
+  function mostrarEstadoLista(mensaje: string) {
+    listaCiudad.innerHTML = ''
+    const p = document.createElement('p')
+    p.className = 'px-3 py-2.5 text-sm'
+    p.style.color = 'var(--tertiary)'
+    p.textContent = mensaje
+    listaCiudad.appendChild(p)
+  }
+
+  function renderListaCiudades(datos: unknown[]) {
+    listaCiudad.innerHTML = ''
+    const items = datos
+      .map((item) => {
+        if (typeof item === 'string') return item.trim()
+        if (item && typeof item === 'object') {
+          const o = item as { nombre?: string; provincia?: string }
+          const nombre = (o.nombre || '').trim()
+          const provincia = (o.provincia || '').trim()
+          if (!nombre) return ''
+          return provincia ? `${nombre} (${provincia})` : nombre
+        }
+        return ''
+      })
+      .filter(Boolean)
+
+    if (items.length === 0) {
+      mostrarEstadoLista('No se encontraron localidades.')
+      return
+    }
+
+    items.forEach((full) => {
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className =
+        'w-full text-left px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-medium transition-colors hover:bg-accent/10 cursor-pointer'
+      btn.style.color = 'var(--primary)'
+      btn.textContent = full
+      btn.addEventListener('click', () => seleccionarCiudad(full))
+      listaCiudad.appendChild(btn)
+    })
+  }
+
+  async function buscarCiudades(valor: string) {
+    const seq = ++busquedaCiudadSeq
+    mostrarEstadoLista('Buscando...')
+    try {
+      const url = valor ? CIUDADES_API + encodeURIComponent(valor) : '/api/ciudades'
+      const res = await fetch(url)
+      if (seq !== busquedaCiudadSeq) return
+      if (!res.ok) {
+        mostrarEstadoLista('No se pudo buscar. Reintentá.')
+        return
+      }
+      const datos = (await res.json()) as unknown
+      if (seq !== busquedaCiudadSeq) return
+      renderListaCiudades(Array.isArray(datos) ? datos : [])
+    } catch {
+      if (seq !== busquedaCiudadSeq) return
+      mostrarEstadoLista('Error de conexión al buscar localidades.')
+    }
+  }
+
+  function cargarCiudadesIniciales() {
+    if (listaCiudad.children.length > 0) return
+    void buscarCiudades('')
+  }
+
   buscarCiudad?.addEventListener('input', () => {
     const valor = buscarCiudad.value.trim()
     if (timeoutCiudad) window.clearTimeout(timeoutCiudad)
     if (valor.length < 2) {
-      listaCiudad.innerHTML = ''
+      void buscarCiudades('')
       return
     }
-    timeoutCiudad = window.setTimeout(async () => {
-      try {
-        const res = await fetch(CIUDADES_API + encodeURIComponent(valor))
-        if (!res.ok) return
-        const datos: { nombre: string; provincia?: string }[] = await res.json()
-        listaCiudad.innerHTML = ''
-        datos.forEach((item) => {
-          const full = item.provincia ? `${item.nombre} (${item.provincia})` : item.nombre
-          const btn = document.createElement('button')
-          btn.type = 'button'
-          btn.className =
-            'w-full text-left px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-medium transition-colors hover:bg-accent/10 cursor-pointer'
-          btn.style.color = 'var(--primary)'
-          btn.textContent = full
-          btn.addEventListener('click', () => seleccionarCiudad(full))
-          listaCiudad.appendChild(btn)
-        })
-      } catch {
-        listaCiudad.innerHTML = ''
-      }
+    timeoutCiudad = window.setTimeout(() => {
+      void buscarCiudades(valor)
     }, 300)
   })
 
@@ -637,22 +689,27 @@ import { CATEGORIAS } from '../utils/constants'
     btnDetect.textContent = 'Detectando...'
     btnDetect.disabled = true
     try {
-      const detectada = await detectarLocalidadDesdeApi()
+      const detectada = await Promise.race([
+        detectarLocalidadDesdeApi(),
+        new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 9000)),
+      ])
       if (detectada) {
         seleccionarCiudad(detectada)
+        btnDetect.textContent = 'Ubicación'
+        btnDetect.disabled = false
       } else {
         btnDetect.textContent = 'No se pudo detectar'
         window.setTimeout(() => {
           btnDetect.textContent = 'Ubicación'
           btnDetect.disabled = false
-        }, 2000)
+        }, 2200)
       }
     } catch {
       btnDetect.textContent = 'No se pudo detectar'
       window.setTimeout(() => {
         btnDetect.textContent = 'Ubicación'
         btnDetect.disabled = false
-      }, 2000)
+      }, 2200)
     }
   })
 
@@ -730,28 +787,10 @@ import { CATEGORIAS } from '../utils/constants'
     }
   })
 
-  async function iniciarCartelera() {
-    const debeDetectar = !ciudadActual && !obtenerGeoIntentada()
-    if (!debeDetectar) {
-      void cargarPagina(1)
-      return
-    }
-
-    // Primer ingreso sin localidad guardada: detectar una sola vez, sin bloquear la carga.
-    marcarGeoIntentada()
+  function iniciarCartelera() {
+    // Cargar cartelera de inmediato. La ubicacion solo se detecta si el usuario la pide
+    // (evita prompt lento/invasivo en movil e incognito).
     void cargarPagina(1)
-    try {
-      const detectada = await detectarLocalidadDesdeApi()
-      if (detectada && !ciudadActual) {
-        ciudadActual = detectada
-        ciudadConsulta = detectada
-        guardarUltimaCiudad(detectada)
-        ciudadLabel.textContent = detectada
-        recargarConFiltros()
-      }
-    } catch {
-      // Sin detección automática: queda en todas las localidades.
-    }
   }
 
   void iniciarCartelera()

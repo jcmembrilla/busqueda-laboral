@@ -91,6 +91,15 @@ export async function detectarLocalidad(ciudadesValidas: string[]): Promise<stri
   return null
 }
 
+function conTimeout<T>(promesa: Promise<T>, ms: number): Promise<T | null> {
+  return Promise.race([
+    promesa,
+    new Promise<null>((resolve) => {
+      window.setTimeout(() => resolve(null), ms)
+    }),
+  ])
+}
+
 export async function detectarLocalidadDesdeApi(): Promise<string | null> {
   if (typeof navigator === 'undefined') return null
 
@@ -100,7 +109,7 @@ export async function detectarLocalidadDesdeApi(): Promise<string | null> {
   const ciudad = await obtenerCiudadPorCoordenadas(coords.latitude, coords.longitude)
   if (!ciudad) return null
 
-  return resolverCiudadDetectada(ciudad)
+  return conTimeout(resolverCiudadDetectada(ciudad), 5000)
 }
 
 async function obtenerCoordenadas(): Promise<{
@@ -111,7 +120,7 @@ async function obtenerCoordenadas(): Promise<{
     const pos = await new Promise<GeolocationPosition>((resolve, reject) => {
       const timeout = setTimeout(() => {
         reject(new Error('timeout'))
-      }, 15000)
+      }, 7000)
       navigator.geolocation.getCurrentPosition(
         (p) => {
           clearTimeout(timeout)
@@ -121,7 +130,7 @@ async function obtenerCoordenadas(): Promise<{
           clearTimeout(timeout)
           reject(err)
         },
-        { enableHighAccuracy: false, timeout: 8000, maximumAge: 1800000 },
+        { enableHighAccuracy: false, timeout: 6000, maximumAge: 300000 },
       )
     })
     return { latitude: pos.coords.latitude, longitude: pos.coords.longitude }
