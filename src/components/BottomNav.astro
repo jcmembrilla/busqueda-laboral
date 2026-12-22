@@ -42,11 +42,14 @@ const { activePage = 'none' } = Astro.props
       Empleos
     </a>
     <a
+      id="bottomnav-cuenta"
       href="/mi-cv"
+      data-active={activePage === 'micv' ? 'true' : 'false'}
       class="flex min-h-14 min-w-20 flex-col items-center justify-center gap-1 px-3 text-xs font-semibold"
       style={activePage === 'micv' ? 'color:var(--accent-text)' : 'color:var(--tertiary)'}
     >
       <svg
+        id="bottomnav-cuenta-icon"
         class="h-5 w-5"
         fill="none"
         viewBox="0 0 24 24"
@@ -54,13 +57,41 @@ const { activePage = 'none' } = Astro.props
         stroke-width="1.8"
         aria-hidden="true"
       >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"
-        ></path>
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.1a7.5 7.5 0 0 1 15 0" />
       </svg>
-      Mi CV
+      <span id="bottomnav-cuenta-label">Mi CV</span>
     </a>
   </div>
 </nav>
+
+<script>
+  import { obtenerSesionActiva, tieneSesionActivaHint } from '../services/auth.service'
+
+  const link = document.getElementById('bottomnav-cuenta') as HTMLAnchorElement | null
+  const label = document.getElementById('bottomnav-cuenta-label')
+  const icon = document.getElementById('bottomnav-cuenta-icon')
+
+  function pintar(autenticado: boolean) {
+    if (!link || !label || !icon) return
+    const activo = link.dataset.active === 'true'
+    if (autenticado) {
+      link.href = '/mi-cv'
+      label.textContent = 'Mi CV'
+      icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path>'
+    } else {
+      link.href = '/login?next=%2Fmi-cv'
+      label.textContent = 'Ingresar'
+      icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.1a7.5 7.5 0 0 1 15 0" />'
+    }
+    link.style.color = activo ? 'var(--accent-text)' : 'var(--tertiary)'
+  }
+
+  async function sync() {
+    if (!link) return
+    pintar(tieneSesionActivaHint())
+    const sesion = await obtenerSesionActiva().catch(() => null)
+    pintar(!!sesion)
+  }
+
+  void sync()
+</script>

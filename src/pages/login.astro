@@ -57,6 +57,7 @@ const nextParam = Astro.url.searchParams.get('next') ?? '/mi-cv'
           type="password"
           autocomplete={registro ? 'new-password' : 'current-password'}
           minlength="8"
+          maxlength="128"
           aria-describedby="password-error password-hint"
           required
         />
@@ -75,7 +76,25 @@ const nextParam = Astro.url.searchParams.get('next') ?? '/mi-cv'
         <p id="req-length">• Al menos 8 caracteres</p>
         <p id="req-letter">• Al menos una letra</p>
         <p id="req-number">• Al menos un número</p>
+        <p id="req-max">• Máximo 128 caracteres</p>
       </div>
+    </div>
+
+    <div id="password-confirm-wrap" class:list={[!registro && 'hidden']}>
+      <label class="mb-1.5 block text-sm font-medium" for="password-confirm" style="color:var(--primary)">
+        Confirmar contraseña
+      </label>
+      <input
+        id="password-confirm"
+        class="w-full rounded-xl border px-4 py-3 text-sm focus:outline-none focus:ring-2"
+        style="background:var(--surface);border-color:var(--border-strong);color:var(--primary);--tw-ring-color:var(--accent)"
+        type="password"
+        autocomplete="new-password"
+        minlength="8"
+        maxlength="128"
+        aria-describedby="password-confirm-error"
+      />
+      <p id="password-confirm-error" class="mt-1.5 hidden text-xs" style="color:var(--alert-error-text)"></p>
     </div>
 
     <button
@@ -140,7 +159,10 @@ const nextParam = Astro.url.searchParams.get('next') ?? '/mi-cv'
   </div>
 
   <p slot="footer">
-    Al continuar, aceptás usar la plataforma de forma responsable.
+    Al continuar, aceptás los
+    <a href="/terminos" class="underline" style="color:var(--accent-text)">Términos de uso</a>
+    y la
+    <a href="/privacidad" class="underline" style="color:var(--accent-text)">Política de privacidad</a>.
   </p>
 </AuthShell>
 
@@ -173,8 +195,12 @@ const nextParam = Astro.url.searchParams.get('next') ?? '/mi-cv'
   const reqLength = document.getElementById('req-length')
   const reqLetter = document.getElementById('req-letter')
   const reqNumber = document.getElementById('req-number')
+  const reqMax = document.getElementById('req-max')
   const emailError = document.getElementById('email-error')
   const passwordError = document.getElementById('password-error')
+  const passwordConfirmWrap = document.getElementById('password-confirm-wrap')
+  const passwordConfirmInput = document.getElementById('password-confirm') as HTMLInputElement | null
+  const passwordConfirmError = document.getElementById('password-confirm-error')
 
   function setFieldError(input: HTMLInputElement, el: HTMLElement | null, msg: string | null) {
     if (!el) return
@@ -210,12 +236,31 @@ const nextParam = Astro.url.searchParams.get('next') ?? '/mi-cv'
       return false
     }
     if (isRegister) {
-      if (value.length < 8 || !/[a-z]/i.test(value) || !/\d/.test(value)) {
-        setFieldError(passwordInput, passwordError, 'Usá al menos 8 caracteres, con letras y números.')
+      if (value.length < 8 || value.length > 128 || !/[a-z]/i.test(value) || !/\d/.test(value)) {
+        setFieldError(
+          passwordInput,
+          passwordError,
+          'Usá entre 8 y 128 caracteres, con letras y números.',
+        )
         return false
       }
     }
     setFieldError(passwordInput, passwordError, null)
+    return true
+  }
+
+  function validarPasswordConfirmCampo(): boolean {
+    if (!isRegister || !passwordConfirmInput) return true
+    const value = passwordConfirmInput.value
+    if (!value) {
+      setFieldError(passwordConfirmInput, passwordConfirmError, 'Confirmá tu contraseña.')
+      return false
+    }
+    if (value !== passwordInput.value) {
+      setFieldError(passwordConfirmInput, passwordConfirmError, 'Las contraseñas no coinciden.')
+      return false
+    }
+    setFieldError(passwordConfirmInput, passwordConfirmError, null)
     return true
   }
 
@@ -253,6 +298,7 @@ const nextParam = Astro.url.searchParams.get('next') ?? '/mi-cv'
       [reqLength, value.length >= 8],
       [reqLetter, /[a-z]/i.test(value)],
       [reqNumber, /\d/.test(value)],
+      [reqMax, value.length > 0 && value.length <= 128],
     ] as const
     for (const [el, ok] of checks) {
       if (!el) continue
@@ -270,11 +316,21 @@ const nextParam = Astro.url.searchParams.get('next') ?? '/mi-cv'
     submit.textContent = isRegister ? 'Crear cuenta' : 'Iniciar sesión'
     toggle.textContent = isRegister ? 'Ya tengo cuenta: ingresar' : 'No tengo cuenta: registrarme'
     hint?.classList.toggle('hidden', !isRegister)
+    passwordConfirmWrap?.classList.toggle('hidden', !isRegister)
+    if (passwordConfirmInput) {
+      passwordConfirmInput.required = isRegister
+      if (!isRegister) passwordConfirmInput.value = ''
+    }
     forgot?.classList.toggle('hidden', isRegister)
     resendBtn?.classList.add('hidden')
+    if (resendBtn) {
+      resendBtn.disabled = false
+      resendBtn.textContent = 'Reenviar correo de confirmación'
+    }
     if (message) message.classList.add('hidden')
     setFieldError(emailInput, emailError, null)
     setFieldError(passwordInput, passwordError, null)
+    if (passwordConfirmInput) setFieldError(passwordConfirmInput, passwordConfirmError, null)
     pintarRequisitosPassword()
   }
 
@@ -293,6 +349,19 @@ const nextParam = Astro.url.searchParams.get('next') ?? '/mi-cv'
   passwordInput.addEventListener('input', () => {
     if (isRegister) pintarRequisitosPassword()
     if (passwordError && !passwordError.classList.contains('hidden')) validarPasswordCampo()
+    if (
+      passwordConfirmInput &&
+      passwordConfirmError &&
+      !passwordConfirmError.classList.contains('hidden')
+    ) {
+      validarPasswordConfirmCampo()
+    }
+  })
+  passwordConfirmInput?.addEventListener('blur', validarPasswordConfirmCampo)
+  passwordConfirmInput?.addEventListener('input', () => {
+    if (passwordConfirmError && !passwordConfirmError.classList.contains('hidden')) {
+      validarPasswordConfirmCampo()
+    }
   })
 
   toggle.addEventListener('click', () => {
@@ -300,15 +369,45 @@ const nextParam = Astro.url.searchParams.get('next') ?? '/mi-cv'
     paintMode()
   })
 
+  let resendCooldownTimer: number | null = null
+  function iniciarCooldownReenvio(segundos = 60) {
+    if (!resendBtn) return
+    let restante = segundos
+    resendBtn.disabled = true
+    const render = () => {
+      if (!resendBtn) return
+      resendBtn.textContent = `Reenviar en ${restante}s`
+    }
+    render()
+    if (resendCooldownTimer) window.clearInterval(resendCooldownTimer)
+    resendCooldownTimer = window.setInterval(() => {
+      restante -= 1
+      if (restante <= 0) {
+        if (resendCooldownTimer) window.clearInterval(resendCooldownTimer)
+        resendCooldownTimer = null
+        if (resendBtn) {
+          resendBtn.disabled = false
+          resendBtn.textContent = 'Reenviar correo de confirmación'
+        }
+        return
+      }
+      render()
+    }, 1000)
+  }
+
   resendBtn?.addEventListener('click', async () => {
+    if (!resendBtn || resendBtn.disabled) return
     resendBtn.disabled = true
     resendBtn.textContent = 'Enviando...'
     try {
       const res = await reenviarConfirmacion(emailInput.value, next)
       showMessage(res.mensaje, !res.success)
+      if (res.success) iniciarCooldownReenvio(60)
     } finally {
-      resendBtn.disabled = false
-      resendBtn.textContent = 'Reenviar correo de confirmación'
+      if (!resendCooldownTimer && resendBtn) {
+        resendBtn.disabled = false
+        resendBtn.textContent = 'Reenviar correo de confirmación'
+      }
     }
   })
 
@@ -345,8 +444,14 @@ const nextParam = Astro.url.searchParams.get('next') ?? '/mi-cv'
     event.preventDefault()
     const emailOk = validarEmailCampo()
     const passwordOk = validarPasswordCampo()
-    if (!emailOk || !passwordOk) {
-      ;(!emailOk ? emailInput : passwordInput).focus()
+    const passwordConfirmOk = validarPasswordConfirmCampo()
+    if (!emailOk || !passwordOk || !passwordConfirmOk) {
+      const firstInvalid = !emailOk
+        ? emailInput
+        : !passwordOk
+          ? passwordInput
+          : (passwordConfirmInput ?? passwordInput)
+      firstInvalid.focus()
       return
     }
     submit.disabled = true
@@ -365,7 +470,7 @@ const nextParam = Astro.url.searchParams.get('next') ?? '/mi-cv'
       }
       if ('confirmacionPendiente' in accion && accion.confirmacionPendiente) {
         showMessage(
-          'Te enviamos un correo para confirmar tu cuenta. Revisá también la carpeta de spam.',
+          'Si el correo es válido, te enviamos un enlace para continuar. Revisá tu bandeja de entrada y spam. Si ya tenías cuenta, podés iniciar sesión o recuperar tu contraseña.',
         )
         resendBtn?.classList.remove('hidden')
         return

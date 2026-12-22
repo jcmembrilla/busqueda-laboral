@@ -2,13 +2,14 @@
 // con encuadre, publicar/ocultar, eliminar, plantillas, PDF y compartir).
 // Vive en un módulo aparte para que mi-cv.astro sólo tenga el markup y para
 // poder testear y dividir esta lógica sin tocar el HTML.
-import { obtenerSesionActiva, cerrarSesion } from '../../services/auth.service'
+import { obtenerSesionActiva, cerrarSesion, reenviarConfirmacion } from '../../services/auth.service'
 import {
   guardarCurriculum,
   cambiarEstadoCurriculum,
   eliminarCurriculum,
   obtenerCurriculumPropio,
   actualizarFormatoCurriculum,
+  actualizarTonoCurriculum,
   guardarEncuadreFoto,
 } from '../../services/curriculum.service'
 import type { Curriculum } from '../../utils/constants'
@@ -40,7 +41,7 @@ import {
 export async function iniciarPanelMiCv() {
   const modoDemo = esModoDemo()
   const sesion = modoDemo
-    ? { id: DEMO_USER_ID, email: 'demo@busqueda-laboral.local' }
+    ? { id: DEMO_USER_ID, email: 'demo@busqueda-laboral.local', emailConfirmado: true }
     : await obtenerSesionActiva()
   if (!sesion) {
     window.location.href = '/login?registro=cv'
@@ -65,6 +66,39 @@ export async function iniciarPanelMiCv() {
     }
     window.location.assign('/')
   })
+
+  if (!modoDemo && !sesion.emailConfirmado) {
+    const aviso = document.getElementById('modo-demo-aviso')
+    if (aviso) {
+      aviso.classList.remove('hidden')
+      aviso.style.background = 'var(--alert-error-bg)'
+      aviso.style.borderColor = 'var(--alert-error-border)'
+      aviso.style.color = 'var(--alert-error-text)'
+      aviso.innerHTML = ''
+      const p = document.createElement('p')
+      p.textContent = 'Tenés que confirmar tu correo para publicar y administrar tu CV.'
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'mt-3 rounded-xl px-4 py-2 text-xs font-bold cursor-pointer'
+      btn.style.background = 'var(--accent)'
+      btn.style.color = 'var(--accent-contrast)'
+      btn.textContent = 'Reenviar correo de confirmación'
+      btn.addEventListener('click', async () => {
+        btn.disabled = true
+        btn.textContent = 'Enviando...'
+        const res = await reenviarConfirmacion(sesion.email, '/mi-cv')
+        btn.textContent = res.success ? 'Correo enviado' : 'No se pudo enviar'
+        p.textContent = res.mensaje
+      })
+      aviso.append(p, btn)
+    }
+    // Bloquear edición/publicación: ocultar acciones principales.
+    document.getElementById('pestana-micv')?.classList.add('hidden')
+    document.getElementById('pestana-ejemplo')?.classList.remove('hidden')
+    document.getElementById('tab-micv')?.classList.add('hidden')
+    document.getElementById('tab-ejemplo')?.classList.add('hidden')
+    return
+  }
 
   const tabMiCv = document.getElementById('tab-micv') as HTMLButtonElement
   const tabEjemplo = document.getElementById('tab-ejemplo') as HTMLButtonElement
@@ -187,6 +221,10 @@ export async function iniciarPanelMiCv() {
   let formatoSeleccionado: Curriculum['formato'] = 'clasico'
   const controlesFormato = Array.from(
     document.querySelectorAll('[data-formato-control]'),
+  ) as HTMLElement[]
+  let tonoSeleccionado: NonNullable<Curriculum['tono']> = 'azul'
+  const controlesTono = Array.from(
+    document.querySelectorAll('[data-tono-control]'),
   ) as HTMLElement[]
   const btnCvFoto = document.getElementById('btn-cv-foto') as HTMLButtonElement
   const inputCvFoto = document.getElementById('cv-foto') as HTMLInputElement
@@ -378,7 +416,9 @@ export async function iniciarPanelMiCv() {
       inputCvMovilidad.value = curriculum.movilidad || ''
       inputCvIdiomas.value = curriculum.idiomas || ''
       formatoSeleccionado = curriculum.formato || 'clasico'
+      tonoSeleccionado = curriculum.tono || 'azul'
       pintarControlesFormato()
+      pintarControlesTono()
       cvFotoBlob = null
       cvFotoRemovida = false
       detenerDragFoto?.()
@@ -400,6 +440,10 @@ export async function iniciarPanelMiCv() {
       formCv.reset()
       setRubrosSeleccionados([])
       pintarContadorSobreMi()
+      formatoSeleccionado = 'clasico'
+      tonoSeleccionado = 'azul'
+      pintarControlesFormato()
+      pintarControlesTono()
       cvFotoBlob = null
       cvFotoRemovida = false
       cvFotoEncuadreActual = { ...ENCUADRE_CENTRADO }
@@ -597,6 +641,49 @@ export async function iniciarPanelMiCv() {
   }
   pintarControlesFormato()
 
+  function pintarControlesTono() {
+    for (const control of controlesTono) {
+      const botones = Array.from(
+        control.querySelectorAll('button[data-tono]'),
+      ) as HTMLButtonElement[]
+      for (const boton of botones) {
+        const activo = boton.dataset.tono === tonoSeleccionado
+        boton.style.background = activo ? 'var(--accent-soft)' : 'var(--elevated)'
+        boton.style.color = activo ? 'var(--primary)' : 'var(--tertiary)'
+        boton.style.border = `1px solid ${activo ? 'var(--accent)' : 'var(--border-strong)'}`
+        boton.style.boxShadow = activo ? '0 0 0 2px var(--accent-soft)' : 'none'
+        boton.setAttribute('aria-pressed', String(activo))
+      }
+    }
+  }
+
+  for (const control of controlesTono) {
+    control.addEventListener('click', async (e) => {
+      const boton = (e.target as HTMLElement).closest(
+        'button[data-tono]',
+      ) as HTMLButtonElement | null
+      if (!boton) return
+      const tono = boton.dataset.tono as NonNullable<Curriculum['tono']>
+      if (!tono || tono === tonoSeleccionado) return
+      tonoSeleccionado = tono
+      pintarControlesTono()
+      if (curriculum && cvPreviewCard) {
+        curriculum.tono = tono
+        renderizarPreviewCv()
+        if (!modoDemo) {
+          const res = await actualizarTonoCurriculum(tono)
+          if (res.success && res.curriculum) {
+            curriculum = res.curriculum
+          }
+        }
+      } else {
+        // Sin CV guardado aún: solo actualiza la selección local (se guarda al crear).
+        if (curriculum) curriculum.tono = tono
+      }
+    })
+  }
+  pintarControlesTono()
+
   formCv?.addEventListener('submit', async (e) => {
     e.preventDefault()
     if (!sesion) return
@@ -643,6 +730,7 @@ export async function iniciarPanelMiCv() {
       movilidad: inputCvMovilidad.value || undefined,
       idiomas: inputCvIdiomas.value.trim(),
       formato: formatoSeleccionado,
+      tono: tonoSeleccionado,
       fotoPosX: cvFotoEncuadreActual.x,
       fotoPosY: cvFotoEncuadreActual.y,
     }

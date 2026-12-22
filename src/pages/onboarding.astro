@@ -56,14 +56,17 @@ import LogoBrand from '../components/LogoBrand.astro'
 </Layout>
 
 <script>
+  import { supabase } from '../utils/supabase'
+  import { obtenerSesionActiva } from '../services/auth.service'
+
   const ROLE_KEY = 'bl_user_role'
   const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-role]'))
   const msg = document.getElementById('onboarding-msg')
 
   for (const btn of buttons) {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       const role = btn.dataset.role
-      if (!role) return
+      if (role !== 'candidate' && role !== 'employer') return
       try {
         localStorage.setItem(ROLE_KEY, role)
       } catch {
@@ -71,6 +74,25 @@ import LogoBrand from '../components/LogoBrand.astro'
       }
       msg?.classList.remove('hidden')
       if (msg) msg.textContent = 'Guardando tu elección...'
+
+      // Si hay sesión y la tabla profiles existe, persistir rol (sin romper si no existe).
+      try {
+        const sesion = await obtenerSesionActiva()
+        if (sesion) {
+          await supabase.from('profiles').upsert(
+            {
+              user_id: sesion.id,
+              role,
+              onboarding_completed_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: 'user_id' },
+          )
+        }
+      } catch {
+        // Fallback: localStorage ya quedó guardado.
+      }
+
       window.location.assign(role === 'employer' ? '/empleador' : '/mi-cv')
     })
   }

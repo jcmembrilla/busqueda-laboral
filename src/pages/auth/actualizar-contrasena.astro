@@ -1,9 +1,9 @@
----
+﻿---
 import AuthShell from '../../components/auth/AuthShell.astro'
 ---
 
 <AuthShell
-  pageTitle="Nueva contraseña | Búsqueda Laboral"
+  pageTitle="Nueva contraseÃ±a | BÃºsqueda Laboral"
   backHref="/login"
   backLabel="Volver"
 >
@@ -25,9 +25,9 @@ import AuthShell from '../../components/auth/AuthShell.astro'
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"></path>
       </svg>
     </div>
-    <h1 class="mb-2 text-xl font-bold" style="color: var(--primary)">Link inválido o expirado</h1>
+    <h1 class="mb-2 text-xl font-bold" style="color: var(--primary)">Link invÃ¡lido o expirado</h1>
     <p class="mb-6 text-sm" style="color: var(--tertiary)">
-      El link de recuperación ya no es válido. Podés solicitar uno nuevo.
+      El link de recuperaciÃ³n ya no es vÃ¡lido. PodÃ©s solicitar uno nuevo.
     </p>
     <a
       href="/recuperar"
@@ -39,22 +39,22 @@ import AuthShell from '../../components/auth/AuthShell.astro'
 
   <div id="estado-formulario" class="hidden">
     <p class="text-xs font-bold uppercase tracking-[0.16em]" style="color:var(--accent-text)">Seguridad</p>
-    <h1 class="mt-2 text-2xl font-bold" style="color: var(--primary)">Nueva contraseña</h1>
-    <p class="mt-2 text-sm" style="color: var(--tertiary)">Elegí una contraseña nueva para tu cuenta.</p>
+    <h1 class="mt-2 text-2xl font-bold" style="color: var(--primary)">Nueva contraseÃ±a</h1>
+    <p class="mt-2 text-sm" style="color: var(--tertiary)">ElegÃ­ una contraseÃ±a nueva para tu cuenta.</p>
 
     <div
       id="alerta-error"
       class="mt-5 hidden items-start gap-2.5 rounded-2xl p-4 text-xs"
       style="background: var(--alert-error-bg); border: 1px solid var(--alert-error-border); color: var(--alert-error-text)"
     >
-      <span class="font-bold">⚠️</span>
+      <span class="font-bold">âš ï¸</span>
       <span id="alerta-error-texto">Error.</span>
     </div>
 
     <form id="form-password" class="mt-5 space-y-4">
       <div>
         <label for="password" class="mb-1.5 block text-sm font-medium" style="color: var(--primary)">
-          Nueva contraseña
+          Nueva contraseÃ±a
         </label>
         <div class="relative">
           <input
@@ -62,9 +62,10 @@ import AuthShell from '../../components/auth/AuthShell.astro'
             type="password"
             required
             minlength="8"
+            maxlength="128"
             autocomplete="new-password"
             aria-describedby="password-error password-reqs"
-            placeholder="Mín. 8 caracteres con letras y números"
+            placeholder="MÃ­n. 8 caracteres con letras y nÃºmeros"
             class="w-full rounded-xl border px-4 py-3 pr-12 text-sm focus:outline-none focus:ring-2"
             style="background: var(--surface); color: var(--primary); border-color: var(--border-strong); --tw-ring-color:var(--accent)"
           />
@@ -73,7 +74,7 @@ import AuthShell from '../../components/auth/AuthShell.astro'
             id="toggle-password"
             class="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
             style="color: var(--quaternary)"
-            aria-label="Mostrar contraseña"
+            aria-label="Mostrar contraseÃ±a"
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -83,15 +84,15 @@ import AuthShell from '../../components/auth/AuthShell.astro'
         </div>
         <p id="password-error" class="mt-1.5 hidden text-xs" style="color:var(--alert-error-text)"></p>
         <div id="password-reqs" class="mt-2 space-y-1 text-xs" style="color:var(--tertiary)">
-          <p id="req-length">• Al menos 8 caracteres</p>
-          <p id="req-letter">• Al menos una letra</p>
-          <p id="req-number">• Al menos un número</p>
+          <p id="req-length">â€¢ Al menos 8 caracteres</p>
+          <p id="req-letter">â€¢ Al menos una letra</p>
+          <p id="req-number">â€¢ Al menos un nÃºmero</p>
         </div>
       </div>
 
       <div>
         <label for="password-confirmar" class="mb-1.5 block text-sm font-medium" style="color: var(--primary)">
-          Confirmar contraseña
+          Confirmar contraseÃ±a
         </label>
         <div class="relative">
           <input
@@ -99,9 +100,10 @@ import AuthShell from '../../components/auth/AuthShell.astro'
             type="password"
             required
             minlength="8"
+            maxlength="128"
             autocomplete="new-password"
             aria-describedby="password-confirmar-error"
-            placeholder="Repetí la contraseña"
+            placeholder="RepetÃ­ la contraseÃ±a"
             class="w-full rounded-xl border px-4 py-3 pr-12 text-sm focus:outline-none focus:ring-2"
             style="background: var(--surface); color: var(--primary); border-color: var(--border-strong); --tw-ring-color:var(--accent)"
           />
@@ -110,7 +112,7 @@ import AuthShell from '../../components/auth/AuthShell.astro'
             id="toggle-password-confirmar"
             class="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
             style="color: var(--quaternary)"
-            aria-label="Mostrar contraseña"
+            aria-label="Mostrar contraseÃ±a"
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -126,7 +128,7 @@ import AuthShell from '../../components/auth/AuthShell.astro'
         id="btn-cambiar"
         class="w-full rounded-xl bg-accent px-4 py-3 text-sm font-bold text-accent-contrast transition-opacity disabled:opacity-60"
       >
-        Cambiar contraseña
+        Cambiar contraseÃ±a
       </button>
     </form>
   </div>
@@ -140,8 +142,8 @@ import AuthShell from '../../components/auth/AuthShell.astro'
         <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"></path>
       </svg>
     </div>
-    <h1 class="mb-2 text-xl font-bold" style="color: var(--primary)">¡Contraseña actualizada!</h1>
-    <p class="mb-1 text-sm" style="color: var(--secondary)">Tu contraseña se cambió correctamente.</p>
+    <h1 class="mb-2 text-xl font-bold" style="color: var(--primary)">Â¡ContraseÃ±a actualizada!</h1>
+    <p class="mb-1 text-sm" style="color: var(--secondary)">Tu contraseÃ±a se cambiÃ³ correctamente.</p>
     <p class="text-xs" style="color: var(--tertiary)">
       <a id="link-exito-destino" href="/mi-cv" class="underline text-accent-text hover:text-accent-hover transition-colors">
         Ir al panel de control
@@ -283,7 +285,7 @@ import AuthShell from '../../components/auth/AuthShell.astro'
       setFieldError(
         passwordConfirmar,
         passwordConfirmarError,
-        passwordConfirmar.value !== passwordInput.value ? 'Las contraseñas no coinciden.' : null,
+        passwordConfirmar.value !== passwordInput.value ? 'Las contraseÃ±as no coinciden.' : null,
       )
     }
   })
@@ -304,7 +306,7 @@ import AuthShell from '../../components/auth/AuthShell.astro'
     }
 
     if (password !== confirmar) {
-      setFieldError(passwordConfirmar, passwordConfirmarError, 'Las contraseñas no coinciden.')
+      setFieldError(passwordConfirmar, passwordConfirmarError, 'Las contraseÃ±as no coinciden.')
       passwordConfirmar.focus()
       return
     }
@@ -318,7 +320,7 @@ import AuthShell from '../../components/auth/AuthShell.astro'
       const { error } = await supabase.auth.updateUser({ password })
 
       if (error) {
-        mostrarError(traducirError(error) || 'Error al actualizar la contraseña.')
+        mostrarError(traducirError(error) || 'Error al actualizar la contraseÃ±a.')
       } else {
         mostrarEstado('exito')
         setTimeout(() => {
@@ -326,10 +328,10 @@ import AuthShell from '../../components/auth/AuthShell.astro'
         }, 2000)
       }
     } catch {
-      mostrarError('Error de conexión al servidor.')
+      mostrarError('Error de conexiÃ³n al servidor.')
     } finally {
       btnCambiar.disabled = false
-      btnCambiar.textContent = 'Cambiar contraseña'
+      btnCambiar.textContent = 'Cambiar contraseÃ±a'
     }
   })
 

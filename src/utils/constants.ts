@@ -61,6 +61,39 @@ export function esFormatoCv(valor: string | undefined): valor is FormatoCv {
   return valor === 'clasico' || valor === 'moderno' || valor === 'compacto'
 }
 
+// Tonalidades de color del perfil (independientes de la plantilla).
+export type TonoCv = 'azul' | 'indigo' | 'esmeralda'
+
+export const TONOS_CV: {
+  value: TonoCv
+  label: string
+  descripcion: string
+  color: string
+}[] = [
+  {
+    value: 'azul',
+    label: 'Azul',
+    descripcion: 'Profesional y confiable',
+    color: '#3B82F6',
+  },
+  {
+    value: 'indigo',
+    label: 'Índigo',
+    descripcion: 'Sobrio y consistente con la app',
+    color: '#6366F1',
+  },
+  {
+    value: 'esmeralda',
+    label: 'Esmeralda',
+    descripcion: 'Fresco y positivo',
+    color: '#10B981',
+  },
+]
+
+export function esTonoCv(valor: string | undefined): valor is TonoCv {
+  return valor === 'azul' || valor === 'indigo' || valor === 'esmeralda'
+}
+
 export interface Curriculum {
   id: string
   userId: string
@@ -82,6 +115,8 @@ export interface Curriculum {
   idiomas?: string
   movilidad?: string
   formato?: FormatoCv
+  // Tonalidad de color del perfil (independiente de la plantilla).
+  tono?: TonoCv
   // Punto focal de la foto del CV, en porcentajes 0-100 (T-33). Se aplica con
   // `object-position` al renderizar. 50/50 equivale al recorte al centro.
   fotoPosX?: number

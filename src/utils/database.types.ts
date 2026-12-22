@@ -22,6 +22,7 @@ export interface CurriculumRow {
   idiomas?: string
   movilidad?: string
   formato?: string
+  tono?: string
   foto_pos_x?: number
   foto_pos_y?: number
 }

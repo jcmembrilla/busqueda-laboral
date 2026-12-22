@@ -1,5 +1,5 @@
-import type { Curriculum, FormatoCv } from './constants'
-import { CATEGORIAS, COLORES_CATEGORIAS } from './constants'
+import type { Curriculum, FormatoCv, TonoCv } from './constants'
+import { CATEGORIAS, COLORES_CATEGORIAS, esTonoCv } from './constants'
 import { escapeHtml, calcularIniciales, construirLinkWhatsApp } from './formatters'
 import { fotoConVersion } from './images'
 import { estiloEncuadre, normalizarEncuadre } from './encuadre-imagen'
@@ -217,12 +217,19 @@ function encabezado(cv: Curriculum, formato: FormatoCv, lazy: boolean): string {
   )}${nombre.replace('text-3xl sm:text-4xl', 'text-2xl sm:text-3xl mt-4')}</div>`
 }
 
+function resolverTono(cv: Curriculum, formato: FormatoCv): TonoCv {
+  if (esTonoCv(cv.tono)) return cv.tono
+  // Compat: Moderno ya se veía azul; Clásico/Compacto heredaban el índigo global.
+  return formato === 'moderno' ? 'azul' : 'indigo'
+}
+
 export function renderCvHtml(
   cv: Curriculum,
   formato: FormatoCv = 'clasico',
   opciones: { lazy?: boolean } = {},
 ): string {
   const lazy = opciones.lazy !== false
+  const tono = resolverTono(cv, formato)
   if (formato === 'moderno') {
     const leftCol = `${chipsHtml(cv, formato)}${datosComplementarios(cv, formato)}`
     const hasLeft = !!(cv.nivelEstudios || (cv.movilidad && cv.movilidad !== 'No') || cv.idiomas || cv.direccion)
@@ -230,7 +237,7 @@ export function renderCvHtml(
     const body = hasLeft
       ? `<div class="lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-10 lg:px-8 lg:pb-8"><div class="lg:pt-2">${leftCol}</div><div>${rightCol}</div></div>`
       : `<div class="md:px-8 md:pb-8"><div class="max-w-6xl mx-auto">${rightCol}</div></div>`
-    return `<div class="cv-moderno">${encabezado(cv, formato, lazy)}${body}</div>`
+    return `<div class="cv-moderno cv-tono-${tono}">${encabezado(cv, formato, lazy)}${body}</div>`
   }
   const html = `${encabezado(cv, formato, lazy)}${chipsHtml(cv, formato)}${bloques(
     cv,
@@ -240,5 +247,5 @@ export function renderCvHtml(
       ? `<div class="${formato === 'compacto' ? 'px-5 pb-5' : 'px-6 sm:px-8 pb-6'}">${contactoWa(cv)}</div>`
       : ''
   }`
-  return html
+  return `<div class="cv-tono-${tono}">${html}</div>`
 }

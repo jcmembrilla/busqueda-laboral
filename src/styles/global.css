@@ -67,8 +67,9 @@
   --accent-contrast: #ffffff;
 }
 
-/* CV Moderno: paleta azul + soporte cyan para "dar vida" (solo dentro de .cv-moderno) */
-.cv-moderno {
+/* Tonalidades del CV. Se aplican por perfil (independientes de la plantilla).
+   La "azul" es la que ya usaba el CV Moderno; se mantienen los mismos valores. */
+.cv-tono-azul {
   --accent: #3b82f6;
   --accent-hover: #60a5fa;
   --accent-text: #93c5fd;
@@ -77,14 +78,52 @@
   --accent-contrast: #ffffff;
   --cv-modern-cyan: #22d3ee;
 }
-.light .cv-moderno {
+.light .cv-tono-azul {
   --accent: #2563eb;
   --accent-hover: #1d4ed8;
   --accent-text: #2563eb;
-  --accent-soft: rgba(37, 99, 235, 0.10);
+  --accent-soft: rgba(37, 99, 235, 0.1);
   --accent-border: rgba(37, 99, 235, 0.35);
   --accent-contrast: #ffffff;
   --cv-modern-cyan: #0891b2;
+}
+
+.cv-tono-indigo {
+  --accent: #6366f1;
+  --accent-hover: #818cf8;
+  --accent-text: #a5b4fc;
+  --accent-soft: rgba(99, 102, 241, 0.16);
+  --accent-border: rgba(99, 102, 241, 0.45);
+  --accent-contrast: #ffffff;
+  --cv-modern-cyan: #a78bfa;
+}
+.light .cv-tono-indigo {
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-text: #4f46e5;
+  --accent-soft: rgba(79, 70, 229, 0.1);
+  --accent-border: rgba(79, 70, 229, 0.35);
+  --accent-contrast: #ffffff;
+  --cv-modern-cyan: #7c3aed;
+}
+
+.cv-tono-esmeralda {
+  --accent: #10b981;
+  --accent-hover: #34d399;
+  --accent-text: #6ee7b7;
+  --accent-soft: rgba(16, 185, 129, 0.16);
+  --accent-border: rgba(16, 185, 129, 0.45);
+  --accent-contrast: #ffffff;
+  --cv-modern-cyan: #2dd4bf;
+}
+.light .cv-tono-esmeralda {
+  --accent: #059669;
+  --accent-hover: #047857;
+  --accent-text: #047857;
+  --accent-soft: rgba(5, 150, 105, 0.1);
+  --accent-border: rgba(5, 150, 105, 0.35);
+  --accent-contrast: #ffffff;
+  --cv-modern-cyan: #0d9488;
 }
 
 .light {

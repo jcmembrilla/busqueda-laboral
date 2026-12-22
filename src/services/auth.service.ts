@@ -30,14 +30,26 @@ export function sanitizarRedirectInterno(next: string | null | undefined): strin
   }
 }
 
-export async function obtenerSesionActiva() {
+export type SesionActiva = {
+  id: string
+  email: string
+  emailConfirmado: boolean
+}
+
+export async function obtenerSesionActiva(): Promise<SesionActiva | null> {
   const {
     data: { user },
     error,
   } = await supabase.auth.getUser()
 
   if (error && error.status !== 401) throw error
-  const sesion = user ? { id: user.id, email: user.email ?? '' } : null
+  const sesion = user
+    ? {
+        id: user.id,
+        email: user.email ?? '',
+        emailConfirmado: !!user.email_confirmed_at || !!user.confirmed_at,
+      }
+    : null
   marcarSesionActivaHint(!!sesion)
   return sesion
 }
@@ -50,7 +62,7 @@ export async function iniciarSesionOAuth(
   const redirectTo = new URL('/auth/confirm', siteUrl)
   redirectTo.searchParams.set('next', sanitizarRedirectInterno(next))
   logAuthDebug('oauth:start', { provider, siteUrl, redirectTo: redirectTo.toString(), next })
-  const { error } = await supabase.auth.signInWithOAuth({
+  const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
     options: { redirectTo: redirectTo.toString() },
   })
@@ -59,7 +71,17 @@ export async function iniciarSesionOAuth(
     logAuthError('oauth:error', error, { provider, redirectTo: redirectTo.toString() })
     return { success: false, message: formatAuthErrorForUi(error, traducirError(error)) }
   }
-  return { success: true, message: 'Redirigiendo...' }
+
+  if (data?.url) {
+    window.location.assign(data.url)
+    return { success: true, message: 'Redirigiendo a Google...' }
+  }
+
+  return {
+    success: false,
+    message:
+      'No se pudo iniciar la redirección con Google. Revisá la configuración de Auth en Supabase.',
+  }
 }
 
 const AUTH_HINT_KEY = 'bl_auth_hint'
@@ -91,9 +113,15 @@ export type ResultadoAuth =
   { success: true; confirmacionPendiente?: boolean } | { success: false; mensaje: string }
 
 // Política de contraseñas compartida por registro y recuperación.
+export const PASSWORD_MIN_LENGTH = 8
+export const PASSWORD_MAX_LENGTH = 128
+
 export function validarContrasena(password: string): string | null {
-  if (password.length < 8) {
+  if (password.length < PASSWORD_MIN_LENGTH) {
     return 'La contraseña debe tener al menos 8 caracteres e incluir letras y números.'
+  }
+  if (password.length > PASSWORD_MAX_LENGTH) {
+    return `La contraseña no puede tener más de ${PASSWORD_MAX_LENGTH} caracteres.`
   }
   if (!/[a-z]/i.test(password) || !/\d/.test(password)) {
     return 'La contraseña debe incluir letras y números.'
@@ -128,6 +156,16 @@ export async function registrarCuenta(
   })
 
   if (error) {
+    const msg = (error.message || '').toLowerCase()
+    const yaRegistrado =
+      msg.includes('user already registered') ||
+      msg.includes('already registered') ||
+      msg.includes('duplicate key value')
+    // Anti-enumeración: no confirmar si el email existe.
+    if (yaRegistrado) {
+      logAuthDebug('signup:already-registered-obfuscated')
+      return { success: true, confirmacionPendiente: true }
+    }
     logAuthError('signup:error', error, { siteUrl, emailRedirectTo })
     return { success: false, mensaje: formatAuthErrorForUi(error, traducirError(error)) }
   }
@@ -182,6 +220,95 @@ export async function reenviarConfirmacion(
   }
   return {
     success: true,
-    mensaje: 'Te reenviamos el correo de confirmación. Revisá tu bandeja de entrada y spam.',
+    mensaje:
+      'Si el correo es válido, te reenviamos un enlace de confirmación. Revisá tu bandeja de entrada y spam.',
   }
+}
+
+export async function solicitarCambioEmail(
+  nuevoEmail: string,
+): Promise<{ success: boolean; mensaje: string }> {
+  const sesion = await obtenerSesionActiva()
+  if (!sesion?.email) return { success: false, mensaje: 'Iniciá sesión para continuar.' }
+
+  const emailInvalido = validarEmail(nuevoEmail)
+  if (emailInvalido) return { success: false, mensaje: emailInvalido }
+
+  const emailNormalizado = normalizarEmail(nuevoEmail)
+  if (emailNormalizado === normalizarEmail(sesion.email)) {
+    return { success: false, mensaje: 'Ese ya es tu correo actual.' }
+  }
+
+  const siteUrl = obtenerUrlSitio()
+  const emailRedirectTo = new URL('/auth/confirm', siteUrl)
+  emailRedirectTo.searchParams.set('next', '/cuenta')
+  const { error } = await supabase.auth.updateUser(
+    { email: emailNormalizado },
+    { emailRedirectTo: emailRedirectTo.toString() },
+  )
+
+  if (error) {
+    logAuthError('change-email:error', error)
+    return { success: false, mensaje: formatAuthErrorForUi(error, traducirError(error)) }
+  }
+
+  return {
+    success: true,
+    mensaje:
+      'Si el correo es válido, te enviamos un enlace para confirmar el cambio. Revisá la bandeja del nuevo correo.',
+  }
+}
+
+export async function eliminarMiCuenta(): Promise<{ success: boolean; mensaje: string }> {
+  const { data: sessionData } = await supabase.auth.getSession()
+  const token = sessionData.session?.access_token
+  if (!token) return { success: false, mensaje: 'Iniciá sesión para continuar.' }
+
+  const res = await fetch('/api/cuenta/eliminar', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+  })
+
+  const payload = (await res.json().catch(() => null)) as { ok?: boolean; message?: string } | null
+  if (!res.ok || !payload?.ok) {
+    return { success: false, mensaje: payload?.message || 'No se pudo eliminar la cuenta.' }
+  }
+
+  try {
+    await supabase.auth.signOut()
+  } catch {
+    // La cuenta ya fue eliminada.
+  }
+  marcarSesionActivaHint(false)
+  return { success: true, mensaje: 'Tu cuenta fue eliminada.' }
+}
+
+export async function cambiarContrasenaConActual(
+  passwordActual: string,
+  passwordNueva: string,
+): Promise<{ success: boolean; mensaje: string }> {
+  const sesion = await obtenerSesionActiva()
+  if (!sesion?.email) return { success: false, mensaje: 'Iniciá sesión para continuar.' }
+
+  if (!passwordActual) return { success: false, mensaje: 'Ingresá tu contraseña actual.' }
+  const contrasenaInvalida = validarContrasena(passwordNueva)
+  if (contrasenaInvalida) return { success: false, mensaje: contrasenaInvalida }
+  if (passwordActual === passwordNueva) {
+    return { success: false, mensaje: 'La nueva contraseña debe ser diferente a la actual.' }
+  }
+
+  // Reautenticación: verifica la contraseña actual antes de permitir el cambio.
+  const { error: loginError } = await supabase.auth.signInWithPassword({
+    email: normalizarEmail(sesion.email),
+    password: passwordActual,
+  })
+  if (loginError) {
+    return { success: false, mensaje: 'La contraseña actual no es correcta.' }
+  }
+
+  const { error } = await supabase.auth.updateUser({ password: passwordNueva })
+  if (error) {
+    return { success: false, mensaje: formatAuthErrorForUi(error, traducirError(error)) }
+  }
+  return { success: true, mensaje: 'Tu contraseña se actualizó correctamente.' }
 }

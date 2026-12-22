@@ -176,6 +176,14 @@ const {
     >
       <span id="btn-auth-cabecera-label">Ingresar</span>
     </a>
+    <a
+      id="btn-cuenta-cabecera"
+      href="/cuenta"
+      class="hidden text-xs font-bold px-3 py-3 sm:py-2.5 min-h-[48px] sm:min-h-0 rounded-xl transition-all items-center gap-1.5 shrink-0"
+      style="background: var(--elevated); color: var(--secondary); border: 1px solid var(--border-strong)"
+    >
+      Cuenta
+    </a>
     <button
       id="btn-logout-cabecera"
       type="button"
@@ -258,12 +266,26 @@ const {
   const ciudadLabel = document.getElementById('ciudad-label') as HTMLSpanElement | null
   const btnAuth = document.getElementById('btn-auth-cabecera') as HTMLAnchorElement | null
   const btnAuthLabel = document.getElementById('btn-auth-cabecera-label') as HTMLSpanElement | null
+  const btnCuenta = document.getElementById('btn-cuenta-cabecera') as HTMLAnchorElement | null
   const btnLogout = document.getElementById('btn-logout-cabecera') as HTMLButtonElement | null
 
   function pintarAuthCabecera(autenticado: boolean) {
     if (!btnAuth || !btnAuthLabel) return
     btnAuth.href = autenticado ? '/mi-cv' : '/login'
     btnAuthLabel.textContent = autenticado ? 'Mi CV' : 'Ingresar'
+    // Sin sesión: en mobile la entrada principal es la tab inferior; en desktop queda en header.
+    btnAuth.classList.toggle('hidden', !autenticado)
+    btnAuth.classList.toggle('sm:flex', !autenticado)
+    btnAuth.classList.toggle('flex', autenticado)
+    btnAuth.classList.toggle('sm:inline-flex', false)
+    // Con sesión: Mi CV ya está en la tab inferior en mobile.
+    if (autenticado) {
+      btnAuth.classList.add('hidden', 'sm:flex')
+      btnAuth.classList.remove('flex')
+    }
+
+    btnCuenta?.classList.toggle('hidden', !autenticado)
+    btnCuenta?.classList.toggle('flex', autenticado)
     btnLogout?.classList.toggle('hidden', !autenticado)
     btnLogout?.classList.toggle('flex', autenticado)
   }

@@ -1,6 +1,6 @@
 import { supabase } from '../utils/supabase'
-import type { Curriculum, FormatoCv } from '../utils/constants'
-import { CATEGORIAS, esFormatoCv } from '../utils/constants'
+import type { Curriculum, FormatoCv, TonoCv } from '../utils/constants'
+import { CATEGORIAS, esFormatoCv, esTonoCv } from '../utils/constants'
 import type { CurriculumRow } from '../utils/database.types'
 import { eliminarObjetoStorage } from '../utils/images'
 import { normalizarEncuadre } from '../utils/encuadre-imagen'
@@ -30,6 +30,15 @@ export function normalizarRubros(value: unknown): NonNullable<Curriculum['rubros
   return rubros
 }
 
+export function tonoCvPorDefecto(formato: Curriculum['formato']): TonoCv {
+  // Compat: los CVs Moderno ya se veían azules; el resto heredaba el índigo global.
+  return formato === 'moderno' ? 'azul' : 'indigo'
+}
+
+export function resolverTonoCv(tono: string | undefined, formato: Curriculum['formato']): TonoCv {
+  return esTonoCv(tono) ? tono : tonoCvPorDefecto(formato)
+}
+
 export function mapRowToCurriculum(row: CurriculumRow): Curriculum {
   const rubros = normalizarRubros(row.rubro)
   if (row.rubro && rubros.length === 0) {
@@ -37,6 +46,7 @@ export function mapRowToCurriculum(row: CurriculumRow): Curriculum {
   }
 
   const encuadre = normalizarEncuadre(row.foto_pos_x, row.foto_pos_y)
+  const formato = esFormatoCv(row.formato) ? row.formato : undefined
 
   return {
     id: row.id,
@@ -58,7 +68,8 @@ export function mapRowToCurriculum(row: CurriculumRow): Curriculum {
     nivelEstudios: row.nivel_estudios || undefined,
     idiomas: row.idiomas || undefined,
     movilidad: row.movilidad || undefined,
-    formato: esFormatoCv(row.formato) ? row.formato : undefined,
+    formato,
+    tono: resolverTonoCv(row.tono, formato),
     fotoPosX: encuadre.x,
     fotoPosY: encuadre.y,
   }
@@ -242,6 +253,7 @@ export type DatosCurriculum = {
   idiomas?: string
   movilidad?: string
   formato?: string
+  tono?: string
   fotoPosX?: number
   fotoPosY?: number
 }
@@ -266,6 +278,9 @@ function validarDatos(datos: DatosCurriculum): string | null {
   if (enviados.length > 0 && rubros.length !== enviados.length) {
     return 'Alguno de los rubros seleccionados no es válido.'
   }
+  if (datos.tono && !esTonoCv(datos.tono)) {
+    return 'La tonalidad seleccionada no es válida.'
+  }
   return null
 }
 
@@ -287,6 +302,7 @@ export async function guardarCurriculum(
   }
 
   const encuadre = normalizarEncuadre(datos.fotoPosX, datos.fotoPosY)
+  const formato = esFormatoCv(datos.formato) ? datos.formato : 'clasico'
 
   const valores = {
     user_id: user.id,
@@ -305,16 +321,27 @@ export async function guardarCurriculum(
     nivel_estudios: datos.nivelEstudios?.trim() || '',
     idiomas: datos.idiomas?.trim() || '',
     movilidad: datos.movilidad === 'No' ? '' : datos.movilidad?.trim() || '',
-    formato: esFormatoCv(datos.formato) ? datos.formato : 'clasico',
+    formato,
+    tono: resolverTonoCv(datos.tono, formato),
     foto_pos_x: encuadre.x,
     foto_pos_y: encuadre.y,
   }
 
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from('curriculums')
     .upsert(valores, { onConflict: 'user_id' })
     .select()
     .maybeSingle()
+
+  // Compat: si la migración de `tono` aún no se ejecutó, reintentar sin el campo.
+  if (error && /tono/i.test(error.message || '')) {
+    const { tono: _tono, ...sinTono } = valores
+    ;({ data, error } = await supabase
+      .from('curriculums')
+      .upsert(sinTono, { onConflict: 'user_id' })
+      .select()
+      .maybeSingle())
+  }
 
   if (error) {
     return { success: false, message: traducirError(error) }
@@ -417,6 +444,44 @@ export async function actualizarFormatoCurriculum(
   return {
     success: true,
     message: 'Plantilla del CV actualizada.',
+    curriculum: mapRowToCurriculum(data),
+  }
+}
+
+// Cambia solo la tonalidad de color del CV (se usa desde el selector de la
+// vista de preview sin pasar por el formulario).
+export async function actualizarTonoCurriculum(
+  tono: TonoCv,
+): Promise<ResultadoCurriculum> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) {
+    return { success: false, message: 'Iniciá sesión para continuar.' }
+  }
+
+  const { data, error } = await supabase
+    .from('curriculums')
+    .update({ tono, updated_at: new Date().toISOString() })
+    .eq('user_id', user.id)
+    .select()
+    .maybeSingle()
+
+  if (error || !data) {
+    // Compat: si la migración de `tono` aún no se ejecutó, no romper la UI.
+    if (error && /tono|column/i.test(error.message || '')) {
+      return {
+        success: false,
+        message:
+          'La tonalidad se verá en la vista previa, pero falta aplicar la migración en la base de datos para guardarla.',
+      }
+    }
+    return { success: false, message: traducirError(error) }
+  }
+
+  return {
+    success: true,
+    message: 'Tonalidad del CV actualizada.',
     curriculum: mapRowToCurriculum(data),
   }
 }

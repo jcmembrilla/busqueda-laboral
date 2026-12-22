@@ -1,4 +1,5 @@
-import type { Curriculum, FormatoCv } from './constants'
+import type { Curriculum, FormatoCv, TonoCv } from './constants'
+import { esTonoCv } from './constants'
 import { calcularIniciales } from './formatters'
 import { fotoConVersion } from './images'
 import { normalizarEncuadre } from './encuadre-imagen'
@@ -33,8 +34,26 @@ async function dibujarIconoSvg(
   await doc.svg(svgEl, { x, y, width: size, height: size })
 }
 
-const ACENTO = '#4f46e5' // indigo-600: mismo acento que --accent en .light (el PDF es fondo claro)
-const ACENTO_RGB = [79, 70, 229] as const
+const PALETAS_PDF: Record<TonoCv, { acento: string; acentoRgb: [number, number, number] }> = {
+  azul: { acento: '#2563eb', acentoRgb: [37, 99, 235] },
+  indigo: { acento: '#4f46e5', acentoRgb: [79, 70, 229] },
+  esmeralda: { acento: '#059669', acentoRgb: [5, 150, 105] },
+}
+
+let ACENTO = PALETAS_PDF.indigo.acento
+let ACENTO_RGB: [number, number, number] = [...PALETAS_PDF.indigo.acentoRgb] as [number, number, number]
+
+function resolverTonoPdf(cv: Curriculum): TonoCv {
+  if (esTonoCv(cv.tono)) return cv.tono
+  return cv.formato === 'moderno' ? 'azul' : 'indigo'
+}
+
+function aplicarPaletaPdf(cv: Curriculum) {
+  const paleta = PALETAS_PDF[resolverTonoPdf(cv)]
+  ACENTO = paleta.acento
+  ACENTO_RGB = [...paleta.acentoRgb] as [number, number, number]
+}
+
 const TINTA = '#1f2937'
 const GRIS = '#6b7280'
 
@@ -488,6 +507,8 @@ export async function descargarPdfCv(curriculum: Curriculum): Promise<void> {
     format: 'a4',
     orientation: 'portrait',
   })
+
+  aplicarPaletaPdf(curriculum)
 
   const formato: FormatoCv =
     curriculum.formato && curriculum.formato in RENDERIZADORES

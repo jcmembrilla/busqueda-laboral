@@ -2,7 +2,7 @@
 // completo sin cuenta de Supabase. Los cambios viven en memoria: nada se
 // persiste ni se envía a ningún servidor.
 import type { CategoriaRubro, Curriculum } from '../../utils/constants'
-import { CATEGORIAS, esFormatoCv } from '../../utils/constants'
+import { CATEGORIAS, esFormatoCv, esTonoCv } from '../../utils/constants'
 import { CV_EJEMPLO } from '../../utils/cartelera'
 import type { DatosCurriculum } from '../../services/curriculum.service'
 
@@ -41,6 +41,7 @@ export function crearCurriculumDemo(): Curriculum {
     createdAt: ahora,
     updatedAt: ahora,
     formato: 'moderno',
+    tono: 'azul',
     fotoPosX: 50,
     fotoPosY: 50,
   }
@@ -81,6 +82,7 @@ export function actualizarCurriculumDemo(
     idiomas: datos.idiomas?.trim() || undefined,
     movilidad: datos.movilidad === 'No' ? undefined : datos.movilidad?.trim() || undefined,
     formato: esFormatoCv(datos.formato) ? datos.formato : 'clasico',
+    tono: esTonoCv(datos.tono) ? datos.tono : 'azul',
     fotoPosX: datos.fotoPosX,
     fotoPosY: datos.fotoPosY,
     updatedAt: ahora,

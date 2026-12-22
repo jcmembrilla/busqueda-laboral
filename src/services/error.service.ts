@@ -37,6 +37,18 @@ export function traducirError(
     return 'El link de confirmación ya fue usado.'
   if (msg.includes('user already confirmed'))
     return 'Tu correo electrónico ya está confirmado. Iniciá sesión.'
+  if (
+    msg.includes('identity is already linked') ||
+    msg.includes('identity already exists') ||
+    msg.includes('already linked')
+  )
+    return 'Esta cuenta ya está vinculada. Probá iniciar sesión con el método que usaste originalmente.'
+  if (msg.includes('provider is not enabled'))
+    return 'Este método de ingreso no está disponible por ahora.'
+  if (msg.includes('signup is disabled'))
+    return 'El registro está deshabilitado temporalmente.'
+  if (msg.includes('password should be at least'))
+    return 'La contraseña no cumple los requisitos mínimos de seguridad.'
   if (msg.includes('invalid path specified in request url'))
     return 'La URL de redirección no está permitida en Supabase Auth. Revisá Authentication > URL Configuration (Site URL y Redirect URLs).'
   if (msg.includes('does not exist') || msg.includes('not found'))
